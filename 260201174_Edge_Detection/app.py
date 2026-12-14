@@ -150,7 +150,9 @@ class EdgeDemo:
         self.root.option_add("*TCombobox*Listbox.foreground", INK)
         self.root.option_add("*TCombobox*Listbox.selectBackground", "#325676")
         self.root.option_add("*TCombobox*Listbox.selectForeground", INK)
-        self.root.option_add("*TCombobox*Listbox.font", "Segoe UI 11")
+        # Yazı tipi adı boşluk içerdiği için demet olarak verilir. "Segoe UI 11" yazılırsa
+        # Tk boyutu "UI" sanar ve açılır liste hiç açılmaz.
+        self.root.option_add("*TCombobox*Listbox.font", (FONT, 11))
 
     def button(self, parent, text, command, primary=False):
         return tk.Button(
