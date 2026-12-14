@@ -67,20 +67,21 @@ python edge_detection.py assets/astronaut.png yerel_scharr.png --yontem "Yerel S
 - `olcumler.csv`: her görüntü ve yöntem için kesinlik, duyarlılık, F1
 - `ozet.json`: seçilen parametreler, kalibrasyon F1'i, kazanç eğrisi, koşul başına ortalama ± standart sapma, sahne başına F1, Canny ile eşleştirilmiş karşılaştırma ve ek deney
 - `canny_karsilastirma.csv`: proje Canny'si ve OpenCV Canny için aynı 51 görüntüden 102 ölçüm. Koşul ortalamaları, eşleşmiş F1 farkları ve OpenCV sürümü `ozet.json` içindeki `opencv_karsilastirma` alanında yer alır.
-- `canny_karsilastirma.png`: gürültülü girdi ve iki Canny çıktısı. Diğer üç görsel klasik ve yerel eşikli yöntemleri gösterir.
+- `canny_karsilastirma.png`: gürültülü girdi, ilk Canny çeşidimiz ve OpenCV Canny. Diğer üç görsel klasik ve yerel eşikli yöntemleri gösterir.
+- `opencv_kiyas.csv`, `opencv_kiyas.json`, `opencv_kiyas.png`: `opencv_kiyasla.py` çıktıları (kendi Canny'miz ile OpenCV).
 
 **Canny + yerel eşik** bir ablasyondur. Sobel gradyanlı Canny'ye yalnızca yerel eşik eklenir. Sonuçları Yerel Scharr ile neredeyse aynıdır, yani fark Scharr çekirdeğinden değil yerel eşikten gelir.
 
-## OpenCV Canny karşılaştırması
+## İlk Canny çeşidimiz ile OpenCV
 
-İki sürüm aynı Gauss çıktısından başlar (σ = 1,2 piksel). OpenCV için bu çıktı 8 bite çevrilir. `cv2.Canny` 3 × 3 Sobel ve `L2gradient=True` ile çalışır. Proje çekirdeğindeki Sobel ağırlıkları 1/4 ile normalize edildiğinden eşikler `255 × 4` ile çarpılır. Alt ve üst eşikler proje için 0,072 ve 0,180, OpenCV için 73,44 ve 183,60 olur. İki uygulamada da proje Canny'sinin kalibrasyon sahnesinde seçilen eşik çifti kullanılır.
+Yerel eşik deneyindeki **Canny (proje)**, OpenCV yöntemini izlemeden önce yazdığımız bir çeşittir: scipy Gauss süzgeci ve gradyan yönünde çift doğrusal enterpolasyonla inceltme. `deney.py` bu çeşidi saf OpenCV ile (`cv2.GaussianBlur` + `cv2.Canny`, eşikler 255 × 4 ile çevrilmiş) aynı 51 görüntüde karşılaştırır.
 
 | Yöntem | Kesinlik | Duyarlılık | F1 |
 |---|---:|---:|---:|
-| Canny (proje) | 0,996 | 0,948 | 0,970 |
-| OpenCV Canny | 0,994 | 0,953 | 0,972 |
+| Canny (proje, ilk çeşit) | 0,996 | 0,948 | 0,970 |
+| OpenCV Canny | 0,995 | 0,952 | 0,971 |
 
-Değerler 51 görüntünün ortalamasıdır. OpenCV, üç tekdüze gürültü koşulunda daha yüksek ortalama F1 verdi. Bölgesel gürültüde proje Canny'si 0,975, OpenCV 0,972 F1 elde etti. Ölçümlerde aynı 1,5 piksel tolerans kullanıldı. Proje Canny'si inceltmede çift doğrusal enterpolasyon kullanır. OpenCV'nin 8 bit girdisi ve yönleri ayrık ele alan inceltmesi, kenar haritalarındaki piksel farklarına katkıda bulunabilir. [OpenCV Canny kılavuzu](https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html)
+F1 çok yakın, ama kenar haritaları piksel piksel aynı değil: fark OpenCV'nin kenar piksel sayısının %12,7'si kadar ve 51 görüntünün hiçbirinde haritalar aynı değil. Yalnızca F1'e bakmak uygulama farkını gizliyor. Bu yüzden Çıktı 2 için OpenCV'nin yöntemini birebir izleyen `kendi_canny.py` yazıldı (yukarıya bakın).
 
 ## Yerel eşik deneyinin sonuçları
 

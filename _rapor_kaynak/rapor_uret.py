@@ -85,70 +85,88 @@ def paired_sentence(level, kind="Tekdüze"):
             f"daha kötü {c['daha_kotu']}/{c['n']}")
 
 
-def opencv_table(comparison):
-    results = comparison["sonuclar"]
-    methods = ("Canny", "OpenCV Canny")
-    conditions = dict.fromkeys((r["gurultu_tipi"], r["gurultu_sigma"]) for r in results)
+def thousands(value):
+    return f"{value:,}".replace(",", ".")
 
-    def cells(rows):
-        return "".join(f"<td>{tr(row[metric])}</td>"
-                       for row in rows for metric in ("kesinlik", "duyarlilik", "f1"))
 
+def kiyas_rows():
+    with (PROJECT / "sonuclar" / "opencv_kiyas.csv").open(encoding="utf-8-sig") as stream:
+        return list(csv.DictReader(stream))
+
+
+def opencv_table(rows):
+    conditions = dict.fromkeys((r["gurultu_tipi"], float(r["gurultu_sigma"])) for r in rows)
     lines = []
     for kind, level in conditions:
-        rows = [row_of(results, kind, level, method) for method in methods]
-        lines.append(f"<tr><td>{condition_label(kind, level)}</td><td>{rows[0]['n']}</td>"
-                     f"{cells(rows)}</tr>")
-    overall = comparison["tum_goruntuler"]
-    lines.append(f'<tr class="hl"><td>Tüm görüntüler</td><td>{comparison["test_ornek_sayisi"]}</td>'
-                 f"{cells([overall[method] for method in methods])}</tr>")
-    labels = "<th>Kesinlik</th><th>Duyarlılık</th><th>F1</th>" * 2
-    return ('<table class="data compact"><thead><tr><th rowspan="2">Gürültü σ</th>'
-            '<th rowspan="2">n</th><th class="method" colspan="3">Canny (proje)</th>'
-            '<th class="method" colspan="3">OpenCV Canny</th></tr>'
-            f'<tr>{labels}</tr></thead><tbody>{"".join(lines)}</tbody></table>')
+        group = [r for r in rows if r["gurultu_tipi"] == kind and float(r["gurultu_sigma"]) == level]
+        lines.append(_opencv_line(condition_label(kind, level), group))
+    lines.append(_opencv_line("Tüm görüntüler", rows, css=' class="hl"'))
+    return ('<table class="data"><thead><tr><th>Gürültü σ</th><th>n</th><th>Farklı kenar pikseli</th>'
+            '<th>Birebir aynı</th><th>F1 OpenCV</th><th>F1 kendi</th><th>Süre OpenCV</th>'
+            f'<th>Süre kendi</th></tr></thead><tbody>{"".join(lines)}</tbody></table>')
 
 
-def opencv_appendix(comparison):
-    sample = comparison["gorsel_ornek"]
-    with (PROJECT / "sonuclar" / "canny_karsilastirma.csv").open(encoding="utf-8-sig") as rows:
-        sample_f1 = {row["yontem"]: tr(float(row["f1"])) for row in csv.DictReader(rows)
-                     if int(row["sahne"]) == sample["sahne"] and int(row["tohum"]) == sample["tohum"]
-                     and row["gurultu_tipi"] == sample["gurultu_tipi"]
-                     and float(row["gurultu_sigma"]) == sample["gurultu_sigma"]}
-    overall = comparison["tum_goruntuler"]
-    regional = [row_of(comparison["sonuclar"], "Bölgesel", 0.12, name)["f1"] for name in overall]
-    difference = overall["OpenCV Canny"]["f1"] - overall["Canny"]["f1"]
-    return f'''<section class="appendix" id="opencv">
-<h2>Ek A. OpenCV Canny karşılaştırması</h2>
-<p>Proje Canny’si ve OpenCV Canny aynı {comparison['test_ornek_sayisi']} test görüntüsünde ölçüldü.
-İki yöntemde de aynı referans sınır ve {tr(SUMMARY['tolerans_px'], 1)} piksel eşleşme toleransı kullanıldı.
-Tablodaki değerler görüntü başına hesaplanan ölçümlerin ortalamasıdır.</p>
-<p>İki uygulama ortak Gauss çıktısından (σ = {tr(SUMMARY['gauss_sigma'], 1)} piksel) başlar. Proje Canny’si
-Sobel gradyanı, çift doğrusal enterpolasyonla inceltme ve histerezis adımlarını ayrı uygular. OpenCV
-{comparison['opencv_surumu']} için Gauss çıktısı 8 bite dönüştürülür ve <code>cv2.Canny</code>, 3 × 3 Sobel
-ve L2 gradyanla çalıştırılır [6]. Proje Canny’sinin alt ve üst eşikleri {tr(comparison['alt_esik'])} ve
-{tr(comparison['ust_esik'])} değerindedir. 8 bit yoğunluk aralığı ve Sobel ölçeği için bu eşikler 255 × 4
-ile çarpıldığında OpenCV eşikleri {tr(comparison['opencv_alt_esik'], 2)} ve
-{tr(comparison['opencv_ust_esik'], 2)} olur.</p>
-<p class="caption">Tablo A1. Gürültü koşuluna göre kesinlik, duyarlılık ve F1.</p>
-{opencv_table(comparison)}
+def _opencv_line(label, group, css=""):
+    def avg(key):
+        return sum(float(r[key]) for r in group) / len(group)
+    differing = sum(int(r["kenar_farkli_piksel"]) for r in group)
+    total = sum(int(r["opencv_kenar_piksel"]) for r in group)
+    same = sum(int(r["kenar_farkli_piksel"]) == 0 for r in group)
+    return (f"<tr{css}><td>{label}</td><td>{len(group)}</td><td>{differing} / {thousands(total)}"
+            f"</td><td>{same}/{len(group)}</td><td>{tr(avg('opencv_f1'))}</td><td>{tr(avg('kendi_f1'))}</td>"
+            f"<td>{tr(avg('opencv_ms'), 2)} ms</td><td>{tr(avg('kendi_ms'), 1)} ms</td></tr>")
+
+
+def opencv_section():
+    k = json.loads((PROJECT / "sonuclar" / "opencv_kiyas.json").read_text(encoding="utf-8"))
+    old = SUMMARY["opencv_karsilastirma"]
+    photo = k["fotograf"]
+    grid = photo["sigma_esik_izgarasi"]
+    sigmas = ", ".join(tr(s, 1) for s in dict.fromkeys(g["sigma"] for g in grid))
+    old_share = 100 * old["farkli_kenar_pikseli"] / old["opencv_kenar_pikseli"]
+    speed = k["kendi_ms"] / k["opencv_ms"]
+    same = old["birebir_ayni_goruntu"]
+    same_text = (f"{old['test_ornek_sayisi']} görüntünün hiçbirinde haritalar aynı değildi" if same == 0
+                 else f"yalnızca {same}/{old['test_ornek_sayisi']} görüntüde haritalar aynıydı")
+    return f"""
+<h2>2. OpenCV ile Canny ve kendi uygulamamız</h2>
+<h3>2.1 Çıktı 1: OpenCV uygulaması</h3>
+<p><code>opencv_kenar.py</code> görüntüyü <code>cv2.imdecode</code> ile gri okuyor, <code>cv2.GaussianBlur</code> ile σ = {tr(k['gauss_sigma'], 1)} piksel yumuşatıyor ve <code>cv2.Canny</code>’yi 3 × 3 Sobel ve L2 gradyanla (<code>L2gradient=True</code>) çalıştırıyor [6]. Eşikler {tr(k['opencv_alt_esik'], 2)} ve {tr(k['opencv_ust_esik'], 2)}. Bunlar projedeki 0,072 ve 0,18 eşiklerinin 8 bit yoğunluk aralığı ve ölçeksiz Sobel için 255 × 4 = 1020 ile çarpılmış hâli. Sürüm: OpenCV {k['opencv_surumu']}.</p>
+
+<h3>2.2 Çıktı 2: OpenCV’nin yöntemini kendimiz yazdık</h3>
+<p><code>kendi_canny.py</code> aynı işi yalnızca NumPy ile yapıyor. Amacımız OpenCV’ye benzeyen bir Canny değil, OpenCV’nin kullandığı yöntemin kendisiydi. Bu yüzden OpenCV’nin kaynak kodundaki ayrıntıları da izledik [6]:</p>
+<ol>
+  <li><b>Gauss.</b> Çekirdek boyu OpenCV’nin 8 bit kuralıyla 6σ + 1’e yuvarlanıp tek sayı yapılıyor (σ = 1,2’de 9). Katsayılar 1/256 biriminde tam sayıya yuvarlanıyor, yuvarlama hatası bir sonraki katsayıya aktarılıyor. σ = 1,2’de çekirdek [0, 4, 21, 60, 86, 60, 21, 4, 0] / 256. Satır ve sütun geçişleri tam sayıyla yapılıyor, sonuç (toplam + 2¹⁵) / 2¹⁶ olarak yuvarlanıyor. Kenarda yansıtma 101 kullanılıyor.</li>
+  <li><b>Sobel.</b> 3 × 3 tam sayı çekirdekleri, kenar pikselleri tekrarlanarak. Büyüklük dx² + dy² olarak tutuluyor, eşiklerin karesiyle karşılaştırılıyor.</li>
+  <li><b>İnceltme.</b> Gradyan yönü 4 yöne yuvarlanıyor. tan 22,5° tam sayı sabitiyle (13573 / 2¹⁵) karşılaştırılıyor. Yatay ve dikey yönde piksel bir komşudan büyük, diğerinden büyük ya da eşit olmalı. Çapraz yönde iki komşudan da büyük olmalı. Bu eşitlik kuralları OpenCV ile aynı.</li>
+  <li><b>Histerezis.</b> Alt eşiği aşan yerel en büyükler aday, üst eşiği aşanlar kesin kenar. Kesin kenarlardan başlayıp 8 komşulukla bağlı adaylar bir yığınla ekleniyor.</li>
+</ol>
+
+<h3>2.3 Kıyaslama</h3>
+<p><code>opencv_kiyasla.py</code> iki uygulamayı aynı 8 bit girdide, aynı σ ve aynı eşiklerle çalıştırıyor. Test görüntüleri Bölüm 4’teki {k['test_goruntu_sayisi']} sentetik görüntü. Süre, üç denemenin en kısası.</p>
+<div class="keep">
+<p class="caption">Tablo 1. Kendi Canny’miz ile OpenCV. Farklı kenar pikseli: iki haritada değeri farklı olan piksel sayısı / OpenCV’nin kenar pikseli sayısı.</p>
+{opencv_table(kiyas_rows())}
+</div>
+<p>{k['test_goruntu_sayisi']} görüntünün {k['birebir_ayni_goruntu']}’inde iki kenar haritası piksel piksel aynı. Gauss çıktıları da aynı ({k['toplam_farkli_gauss_pikseli']} farklı piksel). Fotoğrafta σ = {sigmas} ve üç farklı eşik çiftiyle {len(grid)} ayar denedik. Hepsinde fark {sum(g['kenar_farkli_piksel'] for g in grid)} piksel. OpenCV, C++ ve vektör komutlarıyla çalıştığı için yaklaşık {speed:.0f} kat daha hızlı.</p>
 <figure>
-  <img src="../260201174_Edge_Detection/sonuclar/canny_karsilastirma.png" alt="Gürültülü girdi ve iki Canny kenar haritası">
-  <figcaption>Şekil A1. Sahne {sample['sahne']}, tohum {sample['tohum']}, tekdüze σ = {tr(sample['gurultu_sigma'], 2)}.
-  Farkı göstermek için seçilen bu örnekte F1, proje Canny’sinde {sample_f1['Canny']}, OpenCV’de
-  {sample_f1['OpenCV Canny']}.</figcaption>
+  <img src="../260201174_Edge_Detection/sonuclar/opencv_kiyas.png" alt="Fotoğrafta OpenCV ve kendi Canny çıktısı">
+  <figcaption>Şekil 1. Eileen Collins fotoğrafı, σ = {tr(k['gauss_sigma'], 1)}. OpenCV ve kendi Canny’miz {thousands(photo['opencv_kenar_piksel'])} kenar pikseli buldu. Fark haritasında kırmızı piksel yok.</figcaption>
 </figure>
-<p>Genel ortalamada OpenCV ile proje Canny’sinin F1 farkı {tr(difference, 4)}. Bölgesel gürültüde
-proje Canny’si {tr(regional[0])} ve OpenCV {tr(regional[1])} F1 verdi. 8 bit dönüşüm ve farklı inceltme
-kuralları piksel farklarına katkıda bulunabilir. Ölçümler üç sentetik sahne ve ortak eşik çifti için geçerlidir.</p>
-<p class="caption">[6] OpenCV, <a href="https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html">Canny Edge Detection</a>.</p>
-</section>'''
+
+<h3>2.4 Neden birebir aynı olmalı?</h3>
+<p>İlk denememizde Canny’yi kendi bildiğimiz gibi yazmıştık: scipy Gauss süzgeci ve gradyan yönünde çift doğrusal enterpolasyonla inceltme. Bu çeşit F1’de OpenCV’ye çok yakındı ({tr(old['tum_goruntuler']['Canny']['f1'])} ve {tr(old['tum_goruntuler']['OpenCV Canny']['f1'])}). Ama kenar haritalarını piksel piksel karşılaştırınca fark, OpenCV’nin kenar piksel sayısının %{tr(old_share, 1)} kadarıydı ve {same_text}. Yani yalnızca F1’e bakmak uygulama farklarını gizliyor. Bölüm 3–7’deki yerel eşik çalışması bu ilk Canny çeşidini kullanıyor.</p>
+"""
+
+
+def opencv_conclusion():
+    k = json.loads((PROJECT / "sonuclar" / "opencv_kiyas.json").read_text(encoding="utf-8"))
+    return (f"OpenCV’nin Canny yöntemini kendimiz yazdık. Kendi uygulamamız {k['test_goruntu_sayisi']} test "
+            f"görüntüsünün {k['birebir_ayni_goruntu']}’inde ve fotoğrafta denenen her ayarda OpenCV ile piksel "
+            f"piksel aynı kenar haritasını verdi. OpenCV ise yaklaşık {k['kendi_ms'] / k['opencv_ms']:.0f} kat daha hızlı.")
 
 
 TEMPLATE = (HERE / "rapor_sablon.html").read_text(encoding="utf-8")
-comparison = SUMMARY.get("opencv_karsilastirma")
-appendix_link = '<p><a href="#opencv">OpenCV Canny karşılaştırması Ek A’da yer alır.</a></p>' if comparison else ""
 html = (TEMPLATE
         .replace("{{F1_TABLOSU}}", f1_table())
         .replace("{{BOLGESEL_TABLOSU}}", regional_table())
@@ -156,7 +174,7 @@ html = (TEMPLATE
         .replace("{{ESLESME_008}}", paired_sentence(0.08))
         .replace("{{ESLESME_012}}", paired_sentence(0.12))
         .replace("{{ESLESME_BOLGESEL}}", paired_sentence(0.12, "Bölgesel"))
-        .replace("{{OPENCV_EK_BAGLANTISI}}", appendix_link)
-        .replace("{{OPENCV_EK}}", opencv_appendix(comparison) if comparison else ""))
+        .replace("{{OPENCV_BOLUMU}}", opencv_section())
+        .replace("{{OPENCV_SONUC}}", opencv_conclusion()))
 (HERE / "rapor.html").write_text(html, encoding="utf-8")
 print("rapor.html yazıldı")

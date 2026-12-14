@@ -10,13 +10,13 @@
   "toplam_opencv_kenar_pikseli": 82063,
   "opencv_f1": 0.9714652751536489,
   "kendi_f1": 0.9714652751536489,
-  "opencv_ms": 0.3505411738182838,
-  "kendi_ms": 15.779501963954639,
+  "opencv_ms": 0.3512098023658801,
+  "kendi_ms": 16.145892158223717,
   "fotograf": {
     "opencv_kenar_piksel": 11549,
     "kenar_farkli_piksel": 0,
-    "opencv_ms": 0.6644999957643449,
-    "kendi_ms": 90.03710001707077,
+    "opencv_ms": 0.7708999910391867,
+    "kendi_ms": 87.37379999365658,
     "sigma_esik_izgarasi": [
       {
         "sigma": 0.8,

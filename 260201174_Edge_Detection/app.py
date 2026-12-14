@@ -15,7 +15,7 @@ from deney import LOW_RATIO, PHOTO, REGIONAL_NOISE, ROOT, noisy, scene
 from edge_detection import (
     AVAILABLE_METHODS, DUAL_THRESHOLD_METHODS, LOCAL, LOCAL_NOISE_GAIN, METHODS,
     OPENCV_CANNY, THINNED_METHODS, detect, gray_image, grayscale, local_high_threshold,
-    open_rgb, opencv_canny, overlay_edges,
+    open_rgb, overlay_edges,
 )
 
 BG = "#0d1726"

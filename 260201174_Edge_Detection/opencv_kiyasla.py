@@ -79,7 +79,7 @@ def main():
         ("OpenCV Canny", Image.fromarray(cv_edges.astype(np.uint8) * 255)),
         ("Kendi Canny", Image.fromarray(own_edges.astype(np.uint8) * 255)),
         (f"Fark: {int(difference.sum())} piksel", Image.fromarray(diff_view)),
-    ], OUTPUT / "opencv_kiyas.png")
+    ], OUTPUT / "opencv_kiyas.png", columns=4)
 
     with (OUTPUT / "opencv_kiyas.csv").open("w", newline="", encoding="utf-8-sig") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0].keys())

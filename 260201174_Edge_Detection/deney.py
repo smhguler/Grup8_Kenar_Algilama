@@ -245,11 +245,10 @@ def font(size, bold=False):
     )
 
 
-def comparison_figure(elements, output):
+def comparison_figure(elements, output, columns=3):
     """Özgün görüntüler ve çıktılardan kayıpsız karşılaştırma paneli oluştur."""
     width, height = 420, 315
     margin, gap, cap = 20, 20, 48
-    columns = 3
     rows = (len(elements) + columns - 1) // columns
     sheet = Image.new("RGB", (2 * margin + columns * width + (columns - 1) * gap,
                               2 * margin + rows * (height + cap) + (rows - 1) * gap),
@@ -312,6 +311,16 @@ def compare_canny(output, rows, params):
         views.append((label, gray_image(run(sample, method, params).edges)))
     comparison_figure(views, output / "canny_karsilastirma.png")
 
+    # İki kenar haritası piksel düzeyinde ne kadar farklı?
+    differing = opencv_edges = identical = 0
+    for kind, levels in (("Tekdüze", TEST_NOISE), ("Bölgesel", (REGIONAL_NOISE,))):
+        for _, _, _, image, _ in cases(TEST_SCENES, levels, TEST_SEEDS, kind == "Bölgesel"):
+            ours, theirs = (run(image, method, params).edges for method in methods)
+            count = int((ours != theirs).sum())
+            differing += count
+            identical += count == 0
+            opencv_edges += int(theirs.sum())
+
     overall = {}
     for name in methods:
         group = [row for row in comparison if row["yontem"] == name]
@@ -326,6 +335,8 @@ def compare_canny(output, rows, params):
         opencv_alt_esik=low * OPENCV_THRESHOLD_SCALE,
         opencv_ust_esik=high * OPENCV_THRESHOLD_SCALE,
         tum_goruntuler=overall, sonuclar=aggregate(comparison),
+        farkli_kenar_pikseli=differing, opencv_kenar_pikseli=opencv_edges,
+        birebir_ayni_goruntu=identical,
         eslestirilmis_karsilastirma=difference,
         gorsel_ornek=dict(sahne=sample_scene, tohum=sample_seed, gurultu_tipi="Tekdüze",
                         gurultu_sigma=sample_sigma),

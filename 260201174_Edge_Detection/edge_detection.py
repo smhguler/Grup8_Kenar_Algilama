@@ -5,10 +5,11 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 from scipy import ndimage as ndi
+
+import opencv_kenar
 
 LOCAL = "Yerel Scharr"
 OPENCV_CANNY = "OpenCV Canny"
@@ -27,7 +28,7 @@ LOCAL_LOW_RATIO = 0.4
 NOISE_WINDOW = 11
 MAD_TO_SIGMA = 1.4826
 # OpenCV 8 bit girdi ve katsayıları dört kat büyük Sobel çekirdeği kullanır.
-OPENCV_THRESHOLD_SCALE = 255 * 4
+OPENCV_THRESHOLD_SCALE = opencv_kenar.THRESHOLD_SCALE
 
 
 @dataclass(frozen=True)
@@ -147,13 +148,15 @@ def threshold_edges(response, method, low, high, local_noise=None, gain=LOCAL_NO
     )
 
 
-def opencv_canny(smoothed, low, high):
-    """Ortak Gauss çıktısında ölçek eşleştirilmiş iki eşikle OpenCV'yi çalıştır."""
-    image = np.rint(np.clip(smoothed, 0, 1) * 255).astype(np.uint8)
-    return cv2.Canny(
-        image, low * OPENCV_THRESHOLD_SCALE, high * OPENCV_THRESHOLD_SCALE,
-        apertureSize=3, L2gradient=True,
-    ) != 0
+def opencv_canny(values, sigma, low, high):
+    """Çıktı 1: saf OpenCV (cv2.GaussianBlur + cv2.Canny) ile 8 bit girdide kenar bul.
+
+    Eşikler proje biriminde verilir ve OpenCV birimine 255 × 4 ile çevrilir.
+    """
+    image = np.rint(np.clip(values, 0, 1) * 255).astype(np.uint8)
+    blurred, edges = opencv_kenar.gauss_canny(
+        image, sigma, low * OPENCV_THRESHOLD_SCALE, high * OPENCV_THRESHOLD_SCALE)
+    return blurred.astype(np.float32) / 255, edges
 
 
 def detect(image, method="Canny", sigma=1.2, low=0.05, high=0.13, *,
@@ -182,9 +185,11 @@ def detect(image, method="Canny", sigma=1.2, low=0.05, high=0.13, *,
     if not np.isfinite(values).all() or values.min() < 0 or values.max() > 1:
         raise ValueError("Görüntü değerleri sonlu ve 0 ile 1 arasında olmalı.")
 
-    smoothed = ndi.gaussian_filter(values, sigma, mode="reflect")
     if method == OPENCV_CANNY:
-        return EdgeResult(values, smoothed, None, None, opencv_canny(smoothed, low, high), None)
+        smoothed, edges = opencv_canny(values, sigma, low, high)
+        return EdgeResult(values, smoothed, None, None, edges, None)
+
+    smoothed = ndi.gaussian_filter(values, sigma, mode="reflect")
 
     gx, gy = gradient(smoothed, method)
     magnitude = np.hypot(gx, gy)
