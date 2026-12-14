@@ -9,6 +9,8 @@ from tkinter import filedialog, messagebox, ttk
 import numpy as np
 from PIL import Image, ImageOps, ImageTk
 
+import kendi_canny
+import opencv_kenar
 from deney import LOW_RATIO, PHOTO, REGIONAL_NOISE, ROOT, noisy, scene
 from edge_detection import (
     AVAILABLE_METHODS, DUAL_THRESHOLD_METHODS, LOCAL, LOCAL_NOISE_GAIN, METHODS,
@@ -387,16 +389,29 @@ class EdgeDemo:
                 is_opencv = view == OPENCV_COMPARE
                 if self.baseline is None:
                     if is_opencv:
-                        self.baseline = opencv_canny(self.result.smoothed, self.last_low, self.last_high)
+                        # Çıktı 1 (saf OpenCV) ve Çıktı 2 (kendi Canny) aynı 8 bit girdide.
+                        image8 = np.rint(self.result.image * 255).astype(np.uint8)
+                        scale = opencv_kenar.THRESHOLD_SCALE
+                        args = (image8, self.last_sigma, self.last_low * scale,
+                                self.last_high * scale)
+                        _, cv_edges = opencv_kenar.gauss_canny(*args)
+                        _, own_edges = kendi_canny.gauss_canny(*args)
+                        self.baseline = (cv_edges, own_edges)
                     else:
                         high = float(DEFAULT_HIGH["Canny"])
                         self.baseline = detect(self.result.image, "Canny", self.last_sigma,
                                                LOW_RATIO * high, high).edges
-                left = OPENCV_CANNY if is_opencv else "Canny (proje)"
-                right = "Canny (proje)" if is_opencv else method
-                self.input_panel.title.set(f"{left}  /  Kenar haritası")
+                if is_opencv:
+                    cv_edges, own_edges = self.baseline
+                    differing = int((cv_edges != own_edges).sum())
+                    self.input_panel.title.set("OpenCV (cv2.Canny)  /  Kenar haritası")
+                    self.input_panel.show(gray_image(cv_edges))
+                    self.output_panel.title.set(f"Kendi Canny  /  Fark: {differing} piksel")
+                    self.output_panel.show(gray_image(own_edges))
+                    return
+                self.input_panel.title.set("Canny (proje)  /  Kenar haritası")
                 self.input_panel.show(gray_image(self.baseline))
-                self.output_panel.title.set(f"{right}  /  Kenar haritası")
+                self.output_panel.title.set(f"{method}  /  Kenar haritası")
             else:
                 self.input_panel.title.set("Girdi")
                 self.input_panel.show(self.display_input)

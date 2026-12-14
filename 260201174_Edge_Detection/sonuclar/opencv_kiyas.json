@@ -1,0 +1,95 @@
+{
+  "opencv_surumu": "5.1.0",
+  "gauss_sigma": 1.2,
+  "opencv_alt_esik": 73.44,
+  "opencv_ust_esik": 183.6,
+  "test_goruntu_sayisi": 51,
+  "birebir_ayni_goruntu": 51,
+  "toplam_farkli_kenar_pikseli": 0,
+  "toplam_farkli_gauss_pikseli": 0,
+  "toplam_opencv_kenar_pikseli": 82063,
+  "opencv_f1": 0.9714652751536489,
+  "kendi_f1": 0.9714652751536489,
+  "opencv_ms": 0.3505411738182838,
+  "kendi_ms": 15.779501963954639,
+  "fotograf": {
+    "opencv_kenar_piksel": 11549,
+    "kenar_farkli_piksel": 0,
+    "opencv_ms": 0.6644999957643449,
+    "kendi_ms": 90.03710001707077,
+    "sigma_esik_izgarasi": [
+      {
+        "sigma": 0.8,
+        "ust_esik": 102.0,
+        "opencv_kenar_piksel": 21945,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 0.8,
+        "ust_esik": 183.6,
+        "opencv_kenar_piksel": 15507,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 0.8,
+        "ust_esik": 306.0,
+        "opencv_kenar_piksel": 8686,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 1.2,
+        "ust_esik": 102.0,
+        "opencv_kenar_piksel": 17815,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 1.2,
+        "ust_esik": 183.6,
+        "opencv_kenar_piksel": 11549,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 1.2,
+        "ust_esik": 306.0,
+        "opencv_kenar_piksel": 4982,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 2.0,
+        "ust_esik": 102.0,
+        "opencv_kenar_piksel": 11738,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 2.0,
+        "ust_esik": 183.6,
+        "opencv_kenar_piksel": 6103,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 2.0,
+        "ust_esik": 306.0,
+        "opencv_kenar_piksel": 740,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 3.0,
+        "ust_esik": 102.0,
+        "opencv_kenar_piksel": 6902,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 3.0,
+        "ust_esik": 183.6,
+        "opencv_kenar_piksel": 1327,
+        "kenar_farkli_piksel": 0
+      },
+      {
+        "sigma": 3.0,
+        "ust_esik": 306.0,
+        "opencv_kenar_piksel": 0,
+        "kenar_farkli_piksel": 0
+      }
+    ]
+  }
+}

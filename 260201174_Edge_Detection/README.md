@@ -5,6 +5,23 @@ Semih Güler · Mehmet Eren Kışı · Samed Emre Karaoğlan
 
 Projedeki Canny uygulaması ile OpenCV Canny aynı 51 sentetik test görüntüsünde karşılaştırıldı. Ayrı bir deneyde, görüntünün bir yarısı daha gürültülüyken yerel eşikli Scharr'ın sonuçları incelendi. Sobel ve Prewitt çıktıları da demoda görülebilir.
 
+## Ödev isterleri: OpenCV çıktıları
+
+| İster | Dosya | Ne yapıyor |
+|---|---|---|
+| Çıktı 1: OpenCV uygulaması ve sonuçları | `opencv_kenar.py` | `cv2.GaussianBlur` + `cv2.Canny` (3 × 3 Sobel, L2 gradyan) |
+| Çıktı 2: OpenCV'nin yöntemini kendimiz yazmak | `kendi_canny.py` | Aynı yöntem yalnızca NumPy ile: 8 bit sabit noktalı Gauss, tam sayı Sobel, 4 yönlü inceltme, 8 komşulu histerezis |
+| Çıktı 2: OpenCV ile kıyaslama | `opencv_kiyasla.py` | İkisini aynı girdide çalıştırır; piksel farkı, F1 ve süreyi yazar |
+
+```powershell
+python opencv_kenar.py assets/astronaut.png opencv_canny.png --sigma 1.2 --alt 73.44 --ust 183.6
+python opencv_kiyasla.py
+```
+
+**Sonuç (σ = 1,2; eşikler 73,44 / 183,6):** 51 test görüntüsünün 51'inde kendi Canny'miz OpenCV ile piksel piksel aynı (0 / 82.063 kenar pikseli farklı), F1 ikisinde de 0,9715. Fotoğrafta 4 farklı σ ve 3 farklı eşikle (12 ayar) de fark 0 piksel. OpenCV görüntü başına ortalama 0,35 ms, kendi kodumuz 15,8 ms sürdü (OpenCV C++ ve SIMD kullanıyor). Ayrıntılar `sonuclar/opencv_kiyas.json`, `opencv_kiyas.csv` ve `opencv_kiyas.png` dosyalarında. Demoda **Canny** yönteminde **OpenCV ile karşılaştır** görünümü iki çıktıyı ve fark piksel sayısını gösterir.
+
+Kendi Canny'mizin OpenCV ile birebir aynı çıkması için OpenCV'nin ayrıntıları da izlendi: Gauss katsayıları 1/256 biriminde tam sayıya yuvarlanır (σ = 1,2'de [0, 4, 21, 60, 86, 60, 21, 4, 0]), inceltmede tan 22,5° tam sayı sabitiyle (13573 / 2¹⁵) karşılaştırılır ve eşit komşularda OpenCV'nin kuralı (bir yanda >, öbür yanda ≥) uygulanır. Aşağıdaki yerel eşik deneyindeki "Canny (proje)" ise çift doğrusal inceltme kullanan ayrı bir sürümdür.
+
 ## Demoyu başlatma
 
 ZIP'i bir klasöre çıkar ve Windows'ta **Demoyu_Ac.cmd** dosyasını aç. Python 3.10 veya üzeri gerekir. Paketler eksikse proje klasöründe şu komutları çalıştır.
