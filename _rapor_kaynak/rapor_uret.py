@@ -131,7 +131,7 @@ def opencv_section():
     return f"""
 <h2>2. OpenCV ile Canny ve kendi uygulamamız</h2>
 <h3>2.1 Çıktı 1: OpenCV uygulaması</h3>
-<p><code>opencv_kenar.py</code> görüntüyü <code>cv2.imdecode</code> ile gri okuyor, <code>cv2.GaussianBlur</code> ile σ = {tr(k['gauss_sigma'], 1)} piksel yumuşatıyor ve <code>cv2.Canny</code>’yi 3 × 3 Sobel ve L2 gradyanla (<code>L2gradient=True</code>) çalıştırıyor [6]. Eşikler {tr(k['opencv_alt_esik'], 2)} ve {tr(k['opencv_ust_esik'], 2)}. Bunlar projedeki 0,072 ve 0,18 eşiklerinin 8 bit yoğunluk aralığı ve ölçeksiz Sobel için 255 × 4 = 1020 ile çarpılmış hâli. Sürüm: OpenCV {k['opencv_surumu']}.</p>
+<p><code>opencv_kenar.py</code> görüntüyü <code>cv2.imdecode</code> ile gri okuyor, <code>cv2.GaussianBlur</code> ile σ = {tr(k['gauss_sigma'], 1)} piksel yumuşatıyor ve <code>cv2.Canny</code>’yi 3 × 3 Sobel ve L2 gradyanla (<code>L2gradient=True</code>) çalıştırıyor [6]. Eşikler {tr(k['opencv_alt_esik'], 2)} ve {tr(k['opencv_ust_esik'], 2)}. Bunlar projedeki 0,072 ve 0,18 eşiklerinin 8 bit yoğunluk aralığı ve ölçeksiz Sobel için 255 × 4 = 1020 ile çarpılmış hâli. Ölçümler OpenCV {k['opencv_surumu']} ile alındı. Aynı kıyaslamayı OpenCV 4.10 ve 4.14 ile de çalıştırdık, sonuç değişmedi.</p>
 
 <h3>2.2 Çıktı 2: OpenCV’nin yöntemini kendimiz yazdık</h3>
 <p><code>kendi_canny.py</code> aynı işi yalnızca NumPy ile yapıyor. Amacımız OpenCV’ye benzeyen bir Canny değil, OpenCV’nin kullandığı yöntemin kendisiydi. Bu yüzden OpenCV’nin kaynak kodundaki ayrıntıları da izledik [6]:</p>

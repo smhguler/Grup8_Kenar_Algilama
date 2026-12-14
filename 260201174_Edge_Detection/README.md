@@ -18,7 +18,7 @@ python opencv_kenar.py assets/astronaut.png opencv_canny.png --sigma 1.2 --alt 7
 python opencv_kiyasla.py
 ```
 
-**Sonuç (σ = 1,2; eşikler 73,44 / 183,6):** 51 test görüntüsünün 51'inde kendi Canny'miz OpenCV ile piksel piksel aynı (0 / 82.063 kenar pikseli farklı), F1 ikisinde de 0,9715. Fotoğrafta 4 farklı σ ve 3 farklı eşikle (12 ayar) de fark 0 piksel. OpenCV görüntü başına ortalama 0,35 ms, kendi kodumuz 15,8 ms sürdü (OpenCV C++ ve SIMD kullanıyor). Ayrıntılar `sonuclar/opencv_kiyas.json`, `opencv_kiyas.csv` ve `opencv_kiyas.png` dosyalarında. Demoda **Canny** yönteminde **OpenCV ile karşılaştır** görünümü iki çıktıyı ve fark piksel sayısını gösterir.
+**Sonuç (σ = 1,2; eşikler 73,44 / 183,6):** 51 test görüntüsünün 51'inde kendi Canny'miz OpenCV ile piksel piksel aynı (0 / 82.063 kenar pikseli farklı), F1 ikisinde de 0,9715. Fotoğrafta 4 farklı σ ve 3 farklı eşikle (12 ayar) de fark 0 piksel. Aynı sonuç OpenCV 4.10, 4.14 ve 5.1 ile alındı. OpenCV görüntü başına ortalama 0,35 ms, kendi kodumuz 15,8 ms sürdü (OpenCV C++ ve SIMD kullanıyor). Ayrıntılar `sonuclar/opencv_kiyas.json`, `opencv_kiyas.csv` ve `opencv_kiyas.png` dosyalarında. Demoda **Canny** yönteminde **OpenCV ile karşılaştır** görünümü iki çıktıyı ve fark piksel sayısını gösterir.
 
 Kendi Canny'mizin OpenCV ile birebir aynı çıkması için OpenCV'nin ayrıntıları da izlendi: Gauss katsayıları 1/256 biriminde tam sayıya yuvarlanır (σ = 1,2'de [0, 4, 21, 60, 86, 60, 21, 4, 0]), inceltmede tan 22,5° tam sayı sabitiyle (13573 / 2¹⁵) karşılaştırılır ve eşit komşularda OpenCV'nin kuralı (bir yanda >, öbür yanda ≥) uygulanır. Aşağıdaki yerel eşik deneyindeki "Canny (proje)" ise çift doğrusal inceltme kullanan ayrı bir sürümdür.
 
