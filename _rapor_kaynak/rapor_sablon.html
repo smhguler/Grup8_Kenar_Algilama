@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kenar Algılama · Grup 8</title>
+<style>
+  @page {
+    size: A4;
+    margin: 19mm 19mm 20mm 19mm;
+    @top-left { content: "Bilgisayarlı Görmenin Temelleri, Gündüz Grup 8"; font: 8pt "Segoe UI", sans-serif; color: #5d6e82; }
+    @bottom-left { content: "Grup 8  /  Kenar Algılama"; font: 8pt "Segoe UI", sans-serif; color: #5d6e82; }
+    @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Segoe UI", sans-serif; color: #5d6e82; }
+  }
+  @page :first { @top-left { content: none; } }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", sans-serif; font-size: 9.6pt; line-height: 1.5; color: #1c2a3a; margin: 0; }
+  .course { color: #5d6e82; font-size: 9.5pt; margin: 0; }
+  h1 { font-size: 28pt; line-height: 1.1; color: #0f1f33; margin: 5mm 0 2mm; }
+  .subtitle { font-size: 12pt; color: #2a3c51; margin: 0 0 5mm; }
+  .authors { font-size: 10.5pt; color: #2a3c51; margin: 0 0 4mm; padding-bottom: 4mm; border-bottom: 1px solid #e3e9f0; }
+  h2 { font-size: 13.5pt; color: #0f1f33; margin: 6mm 0 1.5mm; break-after: avoid; }
+  h3 { font-size: 10.5pt; color: #0f1f33; margin: 4mm 0 1mm; break-after: avoid; }
+  p { margin: 0 0 2mm; }
+  ul, ol { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin-bottom: 0.8mm; }
+  .formula { background: #f2f6fa; border-left: 3px solid #4fc9e3; padding: 2mm 4mm; margin: 2mm 0 3mm;
+             font-family: "Cambria Math", "Segoe UI", serif; font-size: 10.5pt; break-inside: avoid; }
+  .caption { font-size: 8.3pt; color: #5d6e82; margin: 1mm 0 1.5mm; break-after: avoid; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 1mm 0 3mm;
+               font-variant-numeric: tabular-nums; break-inside: avoid; }
+  table.data th { background: #e9f0f7; color: #0f1f33; font-weight: 700; padding: 2mm 1.8mm; text-align: right; }
+  table.data td { padding: 1.7mm 1.8mm; border-bottom: 1px solid #edf1f5; text-align: right; }
+  table.data th:first-child, table.data td:first-child { text-align: left; }
+  table.data td.n, table.data th.n { text-align: right; }
+  table.data tr.hl td { background: #dbf1f4; }
+  table.data tr.group td { background: #f6f8fb; color: #3a4d63; font-weight: 600; text-align: left; font-size: 8.3pt; }
+  table.data td.best, table.data th.best { font-weight: 700; }
+  table.compact td, table.compact th { padding: 1.5mm 1.2mm; text-align: center; }
+  .sd { color: #6b7c90; font-size: 7.6pt; font-weight: 400; }
+  figure { margin: 3mm 0 3mm; break-inside: avoid; }
+  figure img { width: 100%; display: block; }
+  figure.narrow img { width: 68%; margin: 0 auto; }
+  figcaption { font-size: 8.3pt; color: #5d6e82; margin-top: 1.2mm; }
+  .refs p { font-size: 8.6pt; margin-bottom: 1.2mm; padding-left: 6mm; text-indent: -6mm; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<p class="course">Bilgisayarlı Görmenin Temelleri, Gündüz Grup 8</p>
+<h1>Kenar Algılama</h1>
+<p class="subtitle">Canny ile yerel eşikli Scharr karşılaştırması</p>
+<p class="authors">Semih Güler, Mehmet Eren Kışı ve Samed Emre Karaoğlan</p>
+
+<h2>1. Amaç</h2>
+<p>Canny tüm görüntüde aynı iki eşiği kullanır. Gürültü görüntünün her yerinde aynıysa bu sorun olmaz. Ama görüntünün bir yarısı daha gürültülüyse tek eşik ya temiz yarıda zayıf kenarları kaçıracak kadar yüksek ya da gürültülü yarıda sahte kenar bırakacak kadar düşük kalır. Bu projede şu soruyu sorduk: eşiği her bölgedeki gürültüye göre değiştirmek işe yarar mı? Bunun için Canny'yi, eşiği yerel gürültü tahminine göre yükselen bir yöntemle (yerel eşikli Scharr) karşılaştırdık. Sobel ve Prewitt'i de temel olarak ölçtük.</p>
+
+<h2>2. Yöntemler</h2>
+<h3>2.1 Gradyan operatörleri</h3>
+<p>Tüm yöntemlerde önce görüntüyü σ = 1,2 piksellik Gauss süzgeciyle yumuşattık. Gradyanı ayrılabilir 3 × 3 çekirdeklerle hesapladık: bir yönde türev [−1, 0, 1], diğer yönde yumuşatma. Yumuşatma ağırlıkları Prewitt'te [1, 1, 1]/3, Sobel'de [1, 2, 1]/4, Scharr'da [3, 10, 3]/16. Scharr ağırlıkları gradyan yönünü daha az açı hatasıyla verecek şekilde seçilmiştir [3]. Sobel ve Prewitt'te gradyan büyüklüğüne tek eşik uyguladık ve inceltme yapmadık [5].</p>
+
+<h3>2.2 Canny</h3>
+<p>Sobel gradyanını hesapladıktan sonra her pikselde gradyan yönündeki iki komşuyu çift doğrusal enterpolasyonla örnekledik ve yalnızca yerel en büyük değerleri tuttuk (inceltme). Ardından iki eşikli histerezis uyguladık. Üst eşiği (H) geçen pikseller kesin kenar sayıldı. Alt eşiği (L = 0,4·H) geçen ve kesin bir kenara 8 komşulukla bağlanan pikseller de kenara eklendi [1, 2].</p>
+
+<h3>2.3 Yerel eşikli Scharr</h3>
+<p>Gradyanı Scharr ile hesapladık. İnceltme ve histerezis Canny'deki gibi. Fark eşiklerde:</p>
+<ol>
+  <li>Gauss artığının mutlak değeri |I − G∗I| üzerinden 11 × 11 alanda medyan aldık ve 1,4826 ile çarptık. Gauss gürültüsünde bu, artığın standart sapmasının sağlam bir tahminidir [4].</li>
+  <li>Gauss ve türev süzgeçleri gürültüyü azaltır. Bu yüzden artıktaki gürültüyü, süzgeçlerin dürtü yanıtlarından hesapladığımız oranla gradyan ölçeğine çevirdik. σ = 1,2'de birim beyaz gürültü artıkta 0,913, bir gradyan bileşeninde 0,222 standart sapma verir. Böylece her piksel için gradyan bileşenindeki gürültünün standart sapması <i>s</i> tahmin edilir.</li>
+  <li>Eşikleri bu tahmine göre yükselttik:</li>
+</ol>
+<div class="formula">Üst eşik = max(H, c · s)&nbsp;&nbsp;&nbsp;&nbsp;Alt eşik = max(0,4 · H, 0,4 · c · s)</div>
+<p>Yalnızca gürültü olan bir bölgede gradyan büyüklüğü yaklaşık Rayleigh dağılır. Bir pikselin c·s'yi aşma olasılığı yaklaşık exp(−c²/2) olur, c = 4,5'te bu 4·10⁻⁵ civarındadır. H, temiz bölgelerde eşiğin inebileceği en düşük değerdir.</p>
+<p>İlk sürümümüzde eşik doğrudan piksel gürültüsüyle ölçekleniyordu: üst = max(H, 2,4·n). Gradyandaki gürültü piksel gürültüsünden yaklaşık 4 kat küçük olduğundan bu ayar c ≈ 10'a karşılık geliyordu ve gürültülü yarıda orta kontrastlı kenarları da siliyordu (bkz. 5.1). Bu sürümde ölçeği düzelttik ve c'yi de H gibi kalibrasyonla seçtik.</p>
+
+<h2>3. Deney düzeni</h2>
+<p><b>Sahneler.</b> 384 × 288 piksellik dört sentetik sahne çizdik. Arka plan soldan sağa 0,12'den 0,24'e açılıyor. Her sahnede 3–4 şekil (dikdörtgen, elips, çokgen) var. Şekillerle arka plan arasındaki kontrast 0,19 ile 0,72 arasında. Referans sınır, her şeklin bir piksellik iç sınırı.</p>
+<p><b>Gürültü.</b> [0, 1] yoğunluk aralığında Gauss gürültüsü ekledik ve sonucu bu aralığa kırptık. Tekdüze koşullarda σ = 0; 0,04; 0,08; 0,12. Bölgesel koşulda sol yarıda σ = 0,03, sağ yarıda σ = 0,18.</p>
+<p><b>Kalibrasyon.</b> Eşikleri yalnızca sahne 0'da seçtik. Tekdüze σ = 0; 0,06; 0,12 ve bölgesel gürültüyle, sabit üç tohumla toplam 10 görüntü kullandık. Üst eşik için 11 aday (0,02–0,20), yerel eşikli yöntemlerde kazanç için 10 aday (3–10) denedik ve ortalama F1'i en yüksek olanı aldık.</p>
+<p><b>Test.</b> Sahne 1–3'ün temiz görüntülerini birer kez, gürültülü koşulları dört ayrı sabit tohumla ölçtük. Toplam 51 test görüntüsü var.</p>
+<p><b>Ölçüt.</b> Kesinlik, bulunan kenar piksellerinin referansa 1,5 pikselden yakın olma oranıdır. Duyarlılık, referans piksellerinin bulunan kenarlara 1,5 pikselden yakın olma oranıdır. F1 ikisinin harmonik ortalamasıdır. Eşleştirme bire bir değildir.</p>
+<p><b>Ablasyon.</b> Yerel Scharr Canny'den iki noktada ayrılıyor: çekirdek ve eşik. Hangisinin etkili olduğunu ayırmak için Sobel gradyanlı Canny'ye yalnızca yerel eşik ekledik (Canny + yerel eşik).</p>
+<p><b>Ek deney.</b> Kalibrasyon bölgesel gürültüyü hiç görmeseydi ne olurdu? Canny ve Yerel Scharr'ı yalnızca tekdüze gürültüyle yeniden kalibre edip bölgesel testte ölçtük.</p>
+
+<figure>
+  <img src="../260201174_Edge_Detection/sonuclar/sentetik_karsilastirma.png" alt="Sentetik sahnede dört yöntemin kenar haritaları">
+  <figcaption>Şekil 1. Sahne 2, tekdüze σ = 0,08, tohum 101. Sobel ve Prewitt'te inceltme olmadığı için kenarlar kalın. Sağ üstteki dairenin kontrastı 0,185 ile sahnelerdeki en düşük kontrast.</figcaption>
+</figure>
+
+<h2>4. Sonuçlar</h2>
+<p>Seçilen ayarlar: Sobel ve Prewitt H = 0,12; Canny H = 0,18 (L = 0,072); Yerel Scharr ve Canny + yerel eşik H = 0,14, c = 4,5. Kalibrasyon sahnesinde ortalama F1 Canny için 0,970, Yerel Scharr için 0,983.</p>
+
+<div class="keep">
+<p class="caption">Tablo 1. Koşul başına ortalama F1 ± standart sapma. n, yöntem başına görüntü sayısı. Kalın, satırdaki en iyi değer.</p>
+{{F1_TABLOSU}}
+</div>
+<ul>
+  <li>Temiz görüntüde ve σ = 0,04'te Canny ile yerel eşikli yöntemler hemen hemen aynı.</li>
+  <li>σ = 0,08 ve 0,12'de yerel eşik daha iyi ve daha kararlı. Aynı görüntüler üzerinde Yerel Scharr − Canny: σ = 0,08 için {{ESLESME_008}}; σ = 0,12 için {{ESLESME_012}}.</li>
+  <li>Bölgesel testte fark çok küçük: {{ESLESME_BOLGESEL}}.</li>
+  <li>Canny + yerel eşik, Yerel Scharr ile her koşulda 0,003'ten az farkla aynı sonucu veriyor.</li>
+</ul>
+
+<div class="keep">
+<p class="caption">Tablo 2. Bölgesel test (sol σ = 0,03, sağ σ = 0,18; n = 12). Ek deneyde eşikler bölgesel gürültü görülmeden seçildi.</p>
+{{BOLGESEL_TABLOSU}}
+</div>
+
+<figure>
+  <img src="../260201174_Edge_Detection/sonuclar/bolgesel_karsilastirma.png" alt="Bölgesel gürültüde Canny ve Yerel Scharr kenar haritaları">
+  <figcaption>Şekil 2. Sahne 2, tohum 101, sol yarı σ = 0,03, sağ yarı σ = 0,18. Canny: kesinlik 1,000, duyarlılık 0,832, F1 0,908. Yerel Scharr: kesinlik 0,953, duyarlılık 0,912, F1 0,932. Yerel Scharr'ın üst eşiği sol yarıda 0,14, sağ yarıda yaklaşık 0,18.</figcaption>
+</figure>
+
+<div class="keep">
+<p class="caption">Tablo 3. Kalibrasyon sahnesinde Yerel Scharr'ın kazanca göre en iyi ortalama F1'i (her c için en iyi H). Seçilen değer kalın. c = 10 ilk sürümdeki ayara karşılık gelir.</p>
+{{KAZANC_TABLOSU}}
+</div>
+
+<h2>5. Tartışma</h2>
+<h3>5.1 İlk sürümdeki kazanç neden başarısızdı?</h3>
+<p>c ≈ 10'da kalibrasyon F1'i 0,901'e düşüyor (Tablo 3). σ = 0,18'lik yarıda üst eşik yaklaşık 0,40'a çıkıyor. Birim kontrastlı bir basamak kenar σ = 1,2 yumuşatmadan sonra yaklaşık 0,57 gradyan verdiği için bu eşik, kontrastı 0,70'ten düşük kenarları tehlikeye atıyor. İlk sürümde sahne 1'in bölgesel testinde kontrastı 0,42 olan elipsin duyarlılığı 0,03'e, kontrastı 0,52 olan dikdörtgeninki 0,50'ye inmişti. Düzeltilmiş ölçekte bu iki şeklin duyarlılığı 1,00.</p>
+
+<h3>5.2 Bölgesel testte neden fark yok?</h3>
+<p>Kalibrasyonda bölgesel gürültülü görüntüler de olduğu için Canny'ye daha yüksek bir eşik (0,18) seçildi. Bu eşik sağ yarıdaki gürültüyü bastırmaya yetiyor. Diğer şekillerin kenarları ya bu eşiği aşıyor ya da histerezisle güçlü kenarlara bağlanıyor. Bedelini düşük kontrastlı daire ödüyor. Yerel Scharr daireyi daha çok buluyor (dairede duyarlılık 0,67'ye karşı 0,47) ama gürültülü yarıda biraz daha fazla yanlış piksel bırakıyor (kesinlik 0,964'e karşı 0,984). İki etki birbirini dengeliyor.</p>
+
+<h3>5.3 Yerel eşik nerede kazandırıyor?</h3>
+<p>Tekdüze σ = 0,08 ve 0,12'de Yerel Scharr temiz bölgelerde 0,14'e kadar inebiliyor ve gürültü artınca eşiği kendisi yükseltiyor. Canny ise bölgesel gürültüyü de karşılayacak şekilde seçilmiş 0,18'de sabit kalıyor ve düşük kontrastlı daireyi kaçırıyor. σ = 0,12'de dairenin duyarlılığı Canny'de 0,31, Yerel Scharr'da 1,00.</p>
+<p>Ek deney asıl farkı gösteriyor (Tablo 2). Kalibrasyon bölgesel gürültüyü görmezse Canny 0,14'te kalıyor ve bölgesel testte F1 0,884'e düşüyor. Yerel Scharr ise 0,953'te kalıyor (tabanı bu durumda aday aralığının alt ucunda, 0,02'de çıkıyor). Yani yerel eşiğin yararı, ayar sırasında görülmemiş gürültü düzeylerine kendiliğinden uyum sağlamasında.</p>
+
+<h3>5.4 Canny neden gürültüyle iyileşiyor gibi görünüyor?</h3>
+<p>Tablo 1'de Canny'nin F1'i σ = 0,12'de temiz görüntüdekinden yüksek. Sahne 2'deki dairenin kontrastı 0,185, gradyanı yaklaşık 0,105. Bu değer hem 0,14 hem 0,18 eşiğinin altında, bu yüzden temiz görüntüde iki yöntem de daireyi hiç bulamıyor. Gürültü dairenin bazı piksellerini üst eşiğin üstüne itince histerezis çemberin bir kısmını alt eşikle geri kazanıyor. Bu bir şans etkisi. Yöntemin gürültüden yararlandığı anlamına gelmiyor.</p>
+
+<h3>5.5 Çekirdek mi, eşik mi?</h3>
+<p>Canny + yerel eşik ile Yerel Scharr arasındaki F1 farkı her koşulda 0,003'ten küçük. Yani Canny'ye göre olan farkı Scharr çekirdeği değil, yerel eşik yaratıyor.</p>
+
+<h3>5.6 Gerçek fotoğraf</h3>
+<figure class="narrow">
+  <img src="../260201174_Edge_Detection/sonuclar/fotograf_karsilastirma.png" alt="Fotoğrafta dört yöntemin kenar haritaları">
+  <figcaption>Şekil 3. Eileen Collins fotoğrafı, 512 × 512. Canny 10.849, Yerel Scharr 13.729 kenar pikseli buldu.</figcaption>
+</figure>
+<p>Fotoğrafa gürültü eklemedik. Bu yüzden Yerel Scharr çoğu yerde H = 0,14 tabanına iniyor ve Canny'den (0,18) daha çok ayrıntı buluyor. Saç ve bayrak gibi dokulu bölgelerde ise gürültü tahmini dokuyu da gürültü sayıyor ve eşiği yükseltiyor. Referans maske olmadığı için fotoğrafta sayısal ölçüm yapmadık.</p>
+
+<h2>6. Sınırlılıklar</h2>
+<ul>
+  <li>Sahneler basit geometrik şekiller ve kalibrasyon tek bir sahnede yapıldı. Yöntemler arasındaki farkın büyük kısmı tek bir düşük kontrastlı nesneden, sahne 2'deki daireden geliyor.</li>
+  <li>Gürültüyü [0, 1] aralığına kırptık. Koyu arka planda σ = 0,18 iken bu, gürültüyü Gauss olmaktan çıkarıyor.</li>
+  <li>Eşleştirme bire bir değil. Çift çizilen bir kenar kesinliği düşürmüyor.</li>
+  <li>Her koşuldaki 12 görüntü aynı üç sahneden geliyor. Bu yüzden bağımsız değiller ve farklar için anlamlılık testi yapmadık.</li>
+</ul>
+
+<h2>7. Sonuç</h2>
+<p>Eşiği yerel gürültüye göre değiştirmek, gürültü ölçeği doğru kurulursa işe yarıyor. Yerel eşik, tekdüze gürültüde Canny'den daha iyi ve daha kararlı sonuç verdi. Ayar sırasında görülmemiş bölgesel gürültüye de kendiliğinden uyum sağladı (F1 0,953'e karşı 0,884). Canny'nin eşiği bölgesel gürültü de görülerek seçildiğinde ise bu basit sahnelerde iki yöntem aynı düzeyde kaldı (0,971 ve 0,975). İlk sürümümüzdeki olumsuz sonuç yöntemden değil, eşiği yanlış ölçekte kuran 2,4 katsayısından kaynaklanıyordu.</p>
+
+<h2>Sınıfta demo</h2>
+<ol>
+  <li>Sentetik örnekte Canny'nin gradyan, inceltme ve kenar haritası görünümlerini sırayla aç.</li>
+  <li>Bölgesel örneği seçip iki kenar haritasını yan yana göster.</li>
+  <li>Yerel üst eşik görünümünde sağ yarıdaki yüksek eşiği göster. Kazancı 10 yapıp ilk sürümün etkisini göster.</li>
+  <li>Fotoğraf örneğinde renkli bindirmeyi aç ve PNG kaydet.</li>
+</ol>
+
+<h2>Kaynaklar</h2>
+<div class="refs">
+  <p>[1] Derek Hoiem, <i>Lecture 06 – Edge Detection</i>, University of Illinois, 2017.</p>
+  <p>[2] John Canny, <i>A Computational Approach to Edge Detection</i>, IEEE TPAMI, 8(6), 679–698, 1986. DOI 10.1109/TPAMI.1986.4767851</p>
+  <p>[3] Hanno Scharr, <i>Optimale Operatoren in der Digitalen Bildverarbeitung</i>, doktora tezi, Universität Heidelberg, 2000.</p>
+  <p>[4] Peter J. Rousseeuw ve Christophe Croux, <i>Alternatives to the Median Absolute Deviation</i>, Journal of the American Statistical Association, 88(424), 1273–1283, 1993.</p>
+  <p>[5] Rafael C. Gonzalez ve Richard E. Woods, <i>Digital Image Processing</i>, 4. baskı, Pearson, 2018.</p>
+  <p>Eileen Collins fotoğrafı, NASA / scikit-image astronaut örneği, kamu malı.</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+# Kenar Algılama
+
+**Bilgisayarlı Görmenin Temelleri · Gündüz, Grup 8**  
+Semih Güler · Mehmet Eren Kışı · Samed Emre Karaoğlan
+
+Görüntünün bir yarısı daha gürültülüyse kenarları bulurken eşiği değiştirmek işe yarar mı? Bu soruyu Canny ve yerel eşikli Scharr ile denedik. Sobel ve Prewitt sonuçları da uygulamada görülebiliyor.
+
+## Demoyu başlatma
+
+ZIP'i bir klasöre çıkar ve Windows'ta **Demoyu_Ac.cmd** dosyasını aç. Python 3.10 veya üzeri gerekir. Paketler eksikse proje klasöründe şu komutları çalıştır.
+
+```powershell
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Paketler kurulduktan sonra demo çevrimdışı açılır. Varsayılan eşikleri ve kazancı `sonuclar/ozet.json` dosyasından okur. **PNG kaydet** sağdaki görüntüyü kaydeder. Demo, uzun kenarı 1.600 pikseli aşan görselleri küçültür. Komut satırı özgün boyutta çalışır.
+
+## Sınıfta demo akışı
+
+1. **Sentetik örnek** seç. Canny açılır. Gradyan, inceltme ve kenar haritası görünümlerinde çizginin nasıl değiştiğini göster.
+2. **Bölgesel örnek** seç. Solda Canny, sağda Yerel Scharr açılır. Sağ üstteki daireye bak. Canny sağ yarıdaki gürültüyü bastırmak için tüm görüntüde 0,18 eşiğini kullanır ve dairenin çoğunu kaçırır. Yerel Scharr solda 0,14, sağda yaklaşık 0,18 eşik kullanır ve dairenin bir kısmını bulur.
+3. **Yerel üst eşik** görünümünde sağ yarının neden daha açık olduğunu göster. Açık ton daha yüksek eşik demek. Bu görünüm gradyan görünümleriyle aynı parlaklık ölçeğindedir.
+4. **Kazanç** değerini 10 yapıp **Uygula**'ya bas. Projenin ilk sürümündeki ayar buna denk gelir. Sağ yarıdaki eşik iki katından fazla yükselir (yaklaşık 0,40) ve daire tamamen kaybolur.
+5. **Fotoğraf örneği** seç ve **Renkli bindirme** görünümünü aç.
+
+**Gauss σ** yumuşatma ölçeğini piksel cinsinden verir. **Gürültü σ**, [0, 1] yoğunluk aralığında eklenen gürültünün standart sapmasıdır. **Kazanç** yalnızca Yerel Scharr'da etkindir. Üst eşiğin, gradyandaki gürültünün standart sapmasının kaç katı olacağını belirler.
+
+## Yerel eşik nasıl hesaplanıyor?
+
+1. Gauss artığı |I − G∗I| üzerinden 11 × 11 alanda medyan alınır ve 1,4826 ile çarpılır. Bu, artığın yerel standart sapmasıdır.
+2. Gauss ve türev süzgeçleri gürültüyü azaltır. Bu yüzden artıktaki gürültü, süzgeçlerin dürtü yanıtından hesaplanan oranla gradyan ölçeğine çevrilir (σ = 1,2'de yaklaşık 0,22 / 0,91). Sonuç s, gradyan bileşenindeki gürültünün standart sapmasıdır.
+3. Üst eşik = max(H, c·s), alt eşik = max(0,4·H, 0,4·c·s). İnceltme ve histerezis Canny'deki gibidir.
+
+İlk sürümde eşik doğrudan piksel gürültüsüyle (2,4·n) ölçekleniyordu. Gradyan gürültüsü piksel gürültüsünden yaklaşık 4 kat küçük olduğundan bu ayar c ≈ 10'a karşılık geliyordu. Bu yüzden gürültülü yarıda orta kontrastlı kenarlar da siliniyordu.
+
+## Deneyi yeniden üretme
+
+```powershell
+python deney.py
+python edge_detection.py assets/astronaut.png canny.png --yontem Canny --sigma 1.2 --alt 0.072 --ust 0.18
+python edge_detection.py assets/astronaut.png yerel_scharr.png --yontem "Yerel Scharr" --sigma 1.2 --alt 0.056 --ust 0.14 --kazanc 4.5
+```
+
+`deney.py` her yöntemin üst eşiğini (11 aday), yerel eşikli yöntemlerde kazancı da (10 aday) yalnızca ayrılmış sahne 0 üzerinde seçer. Kalibrasyonda tekdüze (0; 0,06; 0,12) ve bölgesel gürültülü görüntüler birlikte kullanılır. Test, sahne 1–3 üzerinde dört tekdüze koşul ve bir bölgesel gürültü koşulunda yapılır: 51 test görüntüsü, beş yöntemde 255 ölçüm. Ölçüm, geometrik şekillerin iç sınırları ve 1,5 piksel uzaklık toleransıyla yapılır. Eşleştirme bire bir değildir. Gerçek fotoğraf yalnızca görsel karşılaştırma içindir.
+
+Çıktılar `sonuclar/` klasörüne yazılır:
+
+- `olcumler.csv`: her görüntü ve yöntem için kesinlik, duyarlılık, F1
+- `ozet.json`: seçilen parametreler, kalibrasyon F1'i, kazanç eğrisi, koşul başına ortalama ± standart sapma, sahne başına F1, Canny ile eşleştirilmiş karşılaştırma ve ek deney
+- üç karşılaştırma görseli
+
+**Canny + yerel eşik** bir ablasyondur. Sobel gradyanlı Canny'ye yalnızca yerel eşik eklenir. Sonuçları Yerel Scharr ile neredeyse aynıdır, yani fark Scharr çekirdeğinden değil yerel eşikten gelir.
+
+## Sonuçlar
+
+Seçilen değerler: Sobel ve Prewitt 0,12; Canny 0,18; Yerel Scharr H = 0,14 ve c = 4,5.
+
+| Gürültü σ | n | Canny | Yerel Scharr | Canny + yerel eşik |
+|---|---|---|---|---|
+| 0,00 | 3 | 0,968 ± 0,056 | 0,968 ± 0,056 | 0,968 ± 0,056 |
+| 0,04 | 12 | 0,963 ± 0,046 | 0,968 ± 0,048 | 0,968 ± 0,048 |
+| 0,08 | 12 | 0,966 ± 0,047 | 1,000 ± 0,000 | 1,000 ± 0,000 |
+| 0,12 | 12 | 0,976 ± 0,034 | 0,995 ± 0,006 | 0,996 ± 0,005 |
+| 0,03 / 0,18 (bölgesel) | 12 | 0,975 ± 0,030 | 0,971 ± 0,025 | 0,974 ± 0,023 |
+
+- Tekdüze 0,08 ve 0,12 gürültüde yerel eşik daha iyi ve daha kararlı.
+- Eşikler bölgesel gürültü de görülerek seçildiğinde, bölgesel testte iki yöntem arasında anlamlı fark yok. Canny tek ve yüksek bir eşikle (0,18) gürültüyü bastırır ama düşük kontrastlı daireyi kaçırır. Yerel Scharr daireyi daha çok bulur ama gürültülü yarıda biraz daha fazla yanlış piksel bırakır.
+- **Ek deney:** Eşikler yalnızca tekdüze gürültüyle seçilirse Canny 0,14 eşiğinde kalır ve bölgesel testte F1 0,884'e düşer. Yerel Scharr ise kendini ayarlar ve 0,953'te kalır. Yerel eşiğin asıl yararı, ayar sırasında görülmemiş gürültü düzeylerine dayanıklılıktır. Bu ek deneyde Yerel Scharr'ın tabanı aday aralığının alt ucunda (0,02) çıkar ve `deney.py` bunu uyarı olarak yazar.
+- Kontrastı 0,185 olan daire, temiz görüntüde iki yöntemin de eşiğinin altında kalır. Canny'nin F1'inin gürültüyle hafifçe artmasının nedeni budur: gürültü dairenin bazı piksellerini eşiğin üstüne iter, histerezis de çemberin bir kısmını geri kazanır.
+
+## Sınırlılıklar
+
+- Sahneler basit geometrik şekillerden oluşur. Kalibrasyon tek bir sahnede yapılır.
+- Gürültü [0, 1] aralığına kırpılır. Koyu arka planda σ = 0,18 iken bu gürültüyü Gauss olmaktan çıkarır.
+- Gerçek fotoğrafta gürültü tahmini dokuyu da (saç, bayrak) gürültü sayar ve orada eşiği yükseltir.
+- Sobel ve Prewitt'te inceltme yoktur. Kalın kenarlar 1,5 piksel toleransı aştığı için F1'leri 0,89 civarında kalır.
+
+## Kaynaklar
+
+- Derek Hoiem, *Lecture 06 – Edge Detection*, University of Illinois, 2017. Dersle birlikte verilen sunum.
+- John Canny, *A Computational Approach to Edge Detection*, IEEE TPAMI, 8(6), 679–698, 1986. [DOI kaydı](https://doi.org/10.1109/TPAMI.1986.4767851)
+- Hanno Scharr, *Optimale Operatoren in der Digitalen Bildverarbeitung*, doktora tezi, Universität Heidelberg, 2000.
+- Peter J. Rousseeuw ve Christophe Croux, *Alternatives to the Median Absolute Deviation*, Journal of the American Statistical Association, 88(424), 1273–1283, 1993.
+- Rafael C. Gonzalez ve Richard E. Woods, *Digital Image Processing*, 4. baskı, Pearson, 2018.
+- Eileen Collins fotoğrafı, NASA. Projeye scikit-image veri örneğinden alındı. [Görsel ve kamu malı bilgisi](https://scikit-image.org/docs/0.26.x/api/skimage.data.html#skimage.data.astronaut)

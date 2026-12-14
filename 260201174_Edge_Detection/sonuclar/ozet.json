@@ -1,0 +1,630 @@
+{
+  "gauss_sigma": 1.2,
+  "tolerans_px": 1.5,
+  "dusuk_esik_orani": 0.4,
+  "ust_esikler": {
+    "Sobel": 0.12,
+    "Prewitt": 0.12,
+    "Canny": 0.18,
+    "Yerel Scharr": 0.14,
+    "Canny + yerel eşik": 0.14
+  },
+  "yerel_kazanc": 4.5,
+  "parametreler": {
+    "Sobel": {
+      "ust_esik": 0.12,
+      "kazanc": null,
+      "kalibrasyon_f1": 0.8852468621711813
+    },
+    "Prewitt": {
+      "ust_esik": 0.12,
+      "kazanc": null,
+      "kalibrasyon_f1": 0.8848612939202377
+    },
+    "Canny": {
+      "ust_esik": 0.18,
+      "kazanc": null,
+      "kalibrasyon_f1": 0.9700317335151734
+    },
+    "Yerel Scharr": {
+      "ust_esik": 0.14,
+      "kazanc": 4.5,
+      "kalibrasyon_f1": 0.9825440701112985
+    },
+    "Canny + yerel eşik": {
+      "ust_esik": 0.14,
+      "kazanc": 4.5,
+      "kalibrasyon_f1": 0.9826558753733885
+    }
+  },
+  "kalibrasyon_kazanc_egrisi": {
+    "Yerel Scharr": {
+      "3.0": 0.9706218262977979,
+      "3.5": 0.9706218262977979,
+      "4.0": 0.9706218262977979,
+      "4.5": 0.9825440701112985,
+      "5.0": 0.9817214026972294,
+      "5.5": 0.9760093507120488,
+      "6.0": 0.9653126298514161,
+      "7.0": 0.9544118165760606,
+      "8.0": 0.9360779665515401,
+      "10.0": 0.9007863010963635
+    },
+    "Canny + yerel eşik": {
+      "3.0": 0.9700317335151734,
+      "3.5": 0.9700317335151734,
+      "4.0": 0.9713350535778404,
+      "4.5": 0.9826558753733885,
+      "5.0": 0.9812527566612355,
+      "5.5": 0.9766975852914319,
+      "6.0": 0.965647204521292,
+      "7.0": 0.9551976706051313,
+      "8.0": 0.9388105140992298,
+      "10.0": 0.896188367865259
+    }
+  },
+  "test_ornek_sayisi": 51,
+  "sonuclar": [
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.0,
+      "yontem": "Sobel",
+      "n": 3,
+      "kesinlik": 0.8189071041978808,
+      "duyarlilik": 0.9407059930535375,
+      "f1": 0.8746826548586865,
+      "kenar_orani": 0.046383704668209874,
+      "f1_std": 0.05932353402447676,
+      "sahne_f1": {
+        "1": 0.9116852476037659,
+        "2": 0.8062575386527285,
+        "3": 0.9061051783195648
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.0,
+      "yontem": "Prewitt",
+      "n": 3,
+      "kesinlik": 0.8179257606309127,
+      "duyarlilik": 0.9407059930535375,
+      "f1": 0.8741273755425106,
+      "kenar_orani": 0.04648618344907408,
+      "f1_std": 0.0593936323009365,
+      "sahne_f1": {
+        "1": 0.911358186171568,
+        "2": 0.8056320783593511,
+        "3": 0.9053918620966126
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.0,
+      "yontem": "Canny",
+      "n": 3,
+      "kesinlik": 1.0,
+      "duyarlilik": 0.9409412318208864,
+      "f1": 0.9676242745825885,
+      "kenar_orani": 0.014057677469135802,
+      "f1_std": 0.055770988626789746,
+      "sahne_f1": {
+        "1": 0.9996470172961525,
+        "2": 0.9032258064516129,
+        "3": 1.0
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.0,
+      "yontem": "Yerel Scharr",
+      "n": 3,
+      "kesinlik": 1.0,
+      "duyarlilik": 0.9409412318208864,
+      "f1": 0.9676242745825885,
+      "kenar_orani": 0.014054663387345678,
+      "f1_std": 0.055770988626789746,
+      "sahne_f1": {
+        "1": 0.9996470172961525,
+        "2": 0.9032258064516129,
+        "3": 1.0
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.0,
+      "yontem": "Canny + yerel eşik",
+      "n": 3,
+      "kesinlik": 1.0,
+      "duyarlilik": 0.9409412318208864,
+      "f1": 0.9676242745825885,
+      "kenar_orani": 0.014057677469135802,
+      "f1_std": 0.055770988626789746,
+      "sahne_f1": {
+        "1": 0.9996470172961525,
+        "2": 0.9032258064516129,
+        "3": 1.0
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.04,
+      "yontem": "Sobel",
+      "n": 12,
+      "kesinlik": 0.8191851359279364,
+      "duyarlilik": 0.9529030556402123,
+      "f1": 0.8805311419915325,
+      "kenar_orani": 0.046502760898919755,
+      "f1_std": 0.04146531930500372,
+      "sahne_f1": {
+        "1": 0.911515122756267,
+        "2": 0.8245545366915384,
+        "3": 0.905523766526792
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.04,
+      "yontem": "Prewitt",
+      "n": 12,
+      "kesinlik": 0.8178543406239673,
+      "duyarlilik": 0.9497347151332778,
+      "f1": 0.8783013251799642,
+      "kenar_orani": 0.04659996503665124,
+      "f1_std": 0.04376096574862641,
+      "sahne_f1": {
+        "1": 0.9110810736768873,
+        "2": 0.819302379218461,
+        "3": 0.9045205226445441
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.04,
+      "yontem": "Canny",
+      "n": 12,
+      "kesinlik": 1.0,
+      "duyarlilik": 0.9322373974289786,
+      "f1": 0.963132234412757,
+      "kenar_orani": 0.013790177710262346,
+      "f1_std": 0.04561812658094783,
+      "sahne_f1": {
+        "1": 0.9861708967866581,
+        "2": 0.9032258064516129,
+        "3": 1.0
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.04,
+      "yontem": "Yerel Scharr",
+      "n": 12,
+      "kesinlik": 1.0,
+      "duyarlilik": 0.9410588512045609,
+      "f1": 0.9676831050332297,
+      "kenar_orani": 0.013919783227237654,
+      "f1_std": 0.04760504837421231,
+      "sahne_f1": {
+        "1": 0.9998235086480762,
+        "2": 0.9032258064516129,
+        "3": 1.0
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.04,
+      "yontem": "Canny + yerel eşik",
+      "n": 12,
+      "kesinlik": 1.0,
+      "duyarlilik": 0.9410588512045609,
+      "f1": 0.9676831050332297,
+      "kenar_orani": 0.013904712818287037,
+      "f1_std": 0.04760504837421231,
+      "sahne_f1": {
+        "1": 0.9998235086480762,
+        "2": 0.9032258064516129,
+        "3": 1.0
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.08,
+      "yontem": "Sobel",
+      "n": 12,
+      "kesinlik": 0.8188655544405896,
+      "duyarlilik": 0.9676079676754259,
+      "f1": 0.8868509745420431,
+      "kenar_orani": 0.04664366922260803,
+      "f1_std": 0.02914713796515789,
+      "sahne_f1": {
+        "1": 0.9102395971613084,
+        "2": 0.8477096434094342,
+        "3": 0.9026036830553867
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.08,
+      "yontem": "Prewitt",
+      "n": 12,
+      "kesinlik": 0.817331361503587,
+      "duyarlilik": 0.9653382679474186,
+      "f1": 0.8849601684453755,
+      "kenar_orani": 0.046742380401234566,
+      "f1_std": 0.03069824418425375,
+      "sahne_f1": {
+        "1": 0.9094566042852806,
+        "2": 0.8437119328944881,
+        "3": 0.9017119681563579
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.08,
+      "yontem": "Canny",
+      "n": 12,
+      "kesinlik": 0.9999501594896332,
+      "duyarlilik": 0.9384712247637235,
+      "f1": 0.9663430246034082,
+      "kenar_orani": 0.013876832561728395,
+      "f1_std": 0.04683435081307311,
+      "sahne_f1": {
+        "1": 0.9958032673586115,
+        "2": 0.9032258064516129,
+        "3": 1.0
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.08,
+      "yontem": "Yerel Scharr",
+      "n": 12,
+      "kesinlik": 0.9995437585011848,
+      "duyarlilik": 0.9999411903081628,
+      "f1": 0.9997422238106785,
+      "kenar_orani": 0.014862437307098766,
+      "f1_std": 0.00044859637889102326,
+      "sahne_f1": {
+        "1": 0.9998375923542961,
+        "2": 0.9993890790777391,
+        "3": 1.0
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.08,
+      "yontem": "Canny + yerel eşik",
+      "n": 12,
+      "kesinlik": 0.999745971992172,
+      "duyarlilik": 0.9999411903081628,
+      "f1": 0.9998435163594475,
+      "kenar_orani": 0.014825514805169753,
+      "f1_std": 0.00020976218454787216,
+      "sahne_f1": {
+        "1": 0.9998370159084925,
+        "2": 0.9996935331698498,
+        "3": 1.0
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.12,
+      "yontem": "Sobel",
+      "n": 12,
+      "kesinlik": 0.8163808345144791,
+      "duyarlilik": 0.9756213999102921,
+      "f1": 0.888816939069735,
+      "kenar_orani": 0.046630859375,
+      "f1_std": 0.021512641250554264,
+      "sahne_f1": {
+        "1": 0.9058099493708878,
+        "2": 0.8599095467278463,
+        "3": 0.9007313211104713
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.12,
+      "yontem": "Prewitt",
+      "n": 12,
+      "kesinlik": 0.8152112571904968,
+      "duyarlilik": 0.9734693195659592,
+      "f1": 0.8872069514374474,
+      "kenar_orani": 0.04666175371334876,
+      "f1_std": 0.02318078362642758,
+      "sahne_f1": {
+        "1": 0.9055749081931306,
+        "2": 0.8560589782565314,
+        "3": 0.8999869678626802
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.12,
+      "yontem": "Canny",
+      "n": 12,
+      "kesinlik": 0.9982795065207962,
+      "duyarlilik": 0.9566453179891506,
+      "f1": 0.9760137749416133,
+      "kenar_orani": 0.014145839361496914,
+      "f1_std": 0.03428634298668807,
+      "sahne_f1": {
+        "1": 0.9950329461778269,
+        "2": 0.9333150344605152,
+        "3": 0.9996933441864979
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.12,
+      "yontem": "Yerel Scharr",
+      "n": 12,
+      "kesinlik": 0.9910290263687427,
+      "duyarlilik": 0.9996432605780664,
+      "f1": 0.9952856968770519,
+      "kenar_orani": 0.014958134403935185,
+      "f1_std": 0.006262328981790078,
+      "sahne_f1": {
+        "1": 0.9984665285015928,
+        "2": 0.9877726148993755,
+        "3": 0.9996179472301875
+      }
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.12,
+      "yontem": "Canny + yerel eşik",
+      "n": 12,
+      "kesinlik": 0.9920767850267008,
+      "duyarlilik": 0.9996432605780664,
+      "f1": 0.9958233824913858,
+      "kenar_orani": 0.014904634452160495,
+      "f1_std": 0.0052551253772056645,
+      "sahne_f1": {
+        "1": 0.9985366919927501,
+        "2": 0.9893165404785204,
+        "3": 0.999616915002887
+      }
+    },
+    {
+      "gurultu_tipi": "Bölgesel",
+      "gurultu_sigma": 0.12,
+      "yontem": "Sobel",
+      "n": 12,
+      "kesinlik": 0.7874460192081731,
+      "duyarlilik": 0.9796450965879578,
+      "f1": 0.8730679309351186,
+      "kenar_orani": 0.048629949122299385,
+      "f1_std": 0.01925732716878232,
+      "sahne_f1": {
+        "1": 0.882905692445463,
+        "2": 0.8476623583640015,
+        "3": 0.8886357419958915
+      }
+    },
+    {
+      "gurultu_tipi": "Bölgesel",
+      "gurultu_sigma": 0.12,
+      "yontem": "Prewitt",
+      "n": 12,
+      "kesinlik": 0.7924481863289857,
+      "duyarlilik": 0.9784524073498446,
+      "f1": 0.8756585812045634,
+      "kenar_orani": 0.04833607614776234,
+      "f1_std": 0.02041628843404494,
+      "sahne_f1": {
+        "1": 0.8875364780727246,
+        "2": 0.8484991226130529,
+        "3": 0.8909401429279127
+      }
+    },
+    {
+      "gurultu_tipi": "Bölgesel",
+      "gurultu_sigma": 0.12,
+      "yontem": "Canny",
+      "n": 12,
+      "kesinlik": 0.9839709991670236,
+      "duyarlilik": 0.967152044906642,
+      "f1": 0.974624661054193,
+      "kenar_orani": 0.014524860146604939,
+      "f1_std": 0.030475776025501614,
+      "sahne_f1": {
+        "1": 0.9867697284202455,
+        "2": 0.937182063643672,
+        "3": 0.9999221910986617
+      }
+    },
+    {
+      "gurultu_tipi": "Bölgesel",
+      "gurultu_sigma": 0.12,
+      "yontem": "Yerel Scharr",
+      "n": 12,
+      "kesinlik": 0.9639444349767736,
+      "duyarlilik": 0.9795148630738248,
+      "f1": 0.971408248583953,
+      "kenar_orani": 0.015048556857638888,
+      "f1_std": 0.024610788483085982,
+      "sahne_f1": {
+        "1": 0.9783324356118941,
+        "2": 0.940970665416633,
+        "3": 0.9949216447233319
+      }
+    },
+    {
+      "gurultu_tipi": "Bölgesel",
+      "gurultu_sigma": 0.12,
+      "yontem": "Canny + yerel eşik",
+      "n": 12,
+      "kesinlik": 0.9668675754234378,
+      "duyarlilik": 0.9812465427157488,
+      "f1": 0.9737582735647337,
+      "kenar_orani": 0.015008620273919753,
+      "f1_std": 0.022863805262663295,
+      "sahne_f1": {
+        "1": 0.9797179812528702,
+        "2": 0.9457289547269783,
+        "3": 0.9958278847143524
+      }
+    }
+  ],
+  "eslestirilmis_karsilastirma": [
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.0,
+      "yontem": "Yerel Scharr",
+      "referans": "Canny",
+      "n": 3,
+      "ortalama_fark": 0.0,
+      "fark_std": 0.0,
+      "daha_iyi": 0,
+      "daha_kotu": 0
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.04,
+      "yontem": "Yerel Scharr",
+      "referans": "Canny",
+      "n": 12,
+      "ortalama_fark": 0.004550870620472695,
+      "fark_std": 0.011541498953949696,
+      "daha_iyi": 3,
+      "daha_kotu": 0
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.08,
+      "yontem": "Yerel Scharr",
+      "referans": "Canny",
+      "n": 12,
+      "ortalama_fark": 0.03339919920727031,
+      "fark_std": 0.046578437952641036,
+      "daha_iyi": 6,
+      "daha_kotu": 0
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.12,
+      "yontem": "Yerel Scharr",
+      "referans": "Canny",
+      "n": 12,
+      "ortalama_fark": 0.019271921935438623,
+      "fark_std": 0.029787218081562004,
+      "daha_iyi": 6,
+      "daha_kotu": 4
+    },
+    {
+      "gurultu_tipi": "Bölgesel",
+      "gurultu_sigma": 0.12,
+      "yontem": "Yerel Scharr",
+      "referans": "Canny",
+      "n": 12,
+      "ortalama_fark": -0.003216412470240034,
+      "fark_std": 0.010344065321219752,
+      "daha_iyi": 3,
+      "daha_kotu": 9
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.0,
+      "yontem": "Canny + yerel eşik",
+      "referans": "Canny",
+      "n": 3,
+      "ortalama_fark": 0.0,
+      "fark_std": 0.0,
+      "daha_iyi": 0,
+      "daha_kotu": 0
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.04,
+      "yontem": "Canny + yerel eşik",
+      "referans": "Canny",
+      "n": 12,
+      "ortalama_fark": 0.004550870620472695,
+      "fark_std": 0.011541498953949696,
+      "daha_iyi": 3,
+      "daha_kotu": 0
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.08,
+      "yontem": "Canny + yerel eşik",
+      "referans": "Canny",
+      "n": 12,
+      "ortalama_fark": 0.033500491756039315,
+      "fark_std": 0.04672668526459372,
+      "daha_iyi": 6,
+      "daha_kotu": 0
+    },
+    {
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.12,
+      "yontem": "Canny + yerel eşik",
+      "referans": "Canny",
+      "n": 12,
+      "ortalama_fark": 0.019809607549772474,
+      "fark_std": 0.0303606028343362,
+      "daha_iyi": 5,
+      "daha_kotu": 4
+    },
+    {
+      "gurultu_tipi": "Bölgesel",
+      "gurultu_sigma": 0.12,
+      "yontem": "Canny + yerel eşik",
+      "referans": "Canny",
+      "n": 12,
+      "ortalama_fark": -0.0008663874894593951,
+      "fark_std": 0.011356655413820338,
+      "daha_iyi": 2,
+      "daha_kotu": 9
+    }
+  ],
+  "ek_deney_tekduze_kalibrasyon": {
+    "aciklama": "Eşikler yalnızca tekdüze gürültüyle seçildi, bölgesel testte ölçüldü.",
+    "parametreler": {
+      "Canny": {
+        "ust_esik": 0.14,
+        "kazanc": null,
+        "kalibrasyon_f1": 0.9980235062140672
+      },
+      "Yerel Scharr": {
+        "ust_esik": 0.02,
+        "kazanc": 6.0,
+        "kalibrasyon_f1": 0.9988684427679619
+      }
+    },
+    "sonuclar": [
+      {
+        "gurultu_tipi": "Bölgesel",
+        "gurultu_sigma": 0.12,
+        "yontem": "Canny",
+        "n": 12,
+        "kesinlik": 0.7957212592215761,
+        "duyarlilik": 0.996358271005185,
+        "f1": 0.8841203686716783,
+        "kenar_orani": 0.018640588831018517,
+        "f1_std": 0.031297380633413655,
+        "sahne_f1": {
+          "1": 0.8761339646113973,
+          "2": 0.8605681257453366,
+          "3": 0.915659015658301
+        }
+      },
+      {
+        "gurultu_tipi": "Bölgesel",
+        "gurultu_sigma": 0.12,
+        "yontem": "Yerel Scharr",
+        "n": 12,
+        "kesinlik": 0.9797374119849944,
+        "duyarlilik": 0.9314315274623541,
+        "f1": 0.9533815608230602,
+        "kenar_orani": 0.013992121190200617,
+        "f1_std": 0.044551621531263304,
+        "sahne_f1": {
+          "1": 0.9702889881255945,
+          "2": 0.8961771137216448,
+          "3": 0.9936785806219415
+        }
+      }
+    ]
+  }
+}
