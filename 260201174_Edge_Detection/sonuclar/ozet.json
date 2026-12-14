@@ -578,6 +578,251 @@
       "daha_kotu": 9
     }
   ],
+  "opencv_karsilastirma": {
+    "opencv_surumu": "4.14.0",
+    "test_ornek_sayisi": 51,
+    "alt_esik": 0.072,
+    "ust_esik": 0.18,
+    "opencv_alt_esik": 73.44,
+    "opencv_ust_esik": 183.6,
+    "tum_goruntuler": {
+      "Canny": {
+        "kesinlik": 0.9958119212182243,
+        "duyarlilik": 0.9481744218926391,
+        "f1": 0.9698870032135574
+      },
+      "OpenCV Canny": {
+        "kesinlik": 0.9943555113278154,
+        "duyarlilik": 0.9532087379856053,
+        "f1": 0.971742576068251
+      }
+    },
+    "sonuclar": [
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.0,
+        "yontem": "Canny",
+        "n": 3,
+        "kesinlik": 1.0,
+        "duyarlilik": 0.9409412318208864,
+        "f1": 0.9676242745825885,
+        "kenar_orani": 0.014057677469135802,
+        "f1_std": 0.055770988626789746,
+        "sahne_f1": {
+          "1": 0.9996470172961525,
+          "2": 0.9032258064516129,
+          "3": 1.0
+        }
+      },
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.0,
+        "yontem": "OpenCV Canny",
+        "n": 3,
+        "kesinlik": 1.0,
+        "duyarlilik": 0.9409412318208864,
+        "f1": 0.9676242745825885,
+        "kenar_orani": 0.014178240740740741,
+        "f1_std": 0.055770988626789746,
+        "sahne_f1": {
+          "1": 0.9996470172961525,
+          "2": 0.9032258064516129,
+          "3": 1.0
+        }
+      },
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.04,
+        "yontem": "Canny",
+        "n": 12,
+        "kesinlik": 1.0,
+        "duyarlilik": 0.9322373974289786,
+        "f1": 0.963132234412757,
+        "kenar_orani": 0.013790177710262346,
+        "f1_std": 0.04561812658094783,
+        "sahne_f1": {
+          "1": 0.9861708967866581,
+          "2": 0.9032258064516129,
+          "3": 1.0
+        }
+      },
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.04,
+        "yontem": "OpenCV Canny",
+        "n": 12,
+        "kesinlik": 1.0,
+        "duyarlilik": 0.9410588512045609,
+        "f1": 0.9676831050332297,
+        "kenar_orani": 0.014280719521604939,
+        "f1_std": 0.04760504837421231,
+        "sahne_f1": {
+          "1": 0.9998235086480762,
+          "2": 0.9032258064516129,
+          "3": 1.0
+        }
+      },
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.08,
+        "yontem": "Canny",
+        "n": 12,
+        "kesinlik": 0.9999501594896332,
+        "duyarlilik": 0.9384712247637235,
+        "f1": 0.9663430246034082,
+        "kenar_orani": 0.013876832561728395,
+        "f1_std": 0.04683435081307311,
+        "sahne_f1": {
+          "1": 0.9958032673586115,
+          "2": 0.9032258064516129,
+          "3": 1.0
+        }
+      },
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.08,
+        "yontem": "OpenCV Canny",
+        "n": 12,
+        "kesinlik": 0.9999037165414981,
+        "duyarlilik": 0.941117660896398,
+        "f1": 0.9676643507017103,
+        "kenar_orani": 0.014285994164737654,
+        "f1_std": 0.04759135357121257,
+        "sahne_f1": {
+          "1": 0.9997672456535179,
+          "2": 0.9032258064516129,
+          "3": 1.0
+        }
+      },
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.12,
+        "yontem": "Canny",
+        "n": 12,
+        "kesinlik": 0.9982795065207962,
+        "duyarlilik": 0.9566453179891506,
+        "f1": 0.9760137749416133,
+        "kenar_orani": 0.014145839361496914,
+        "f1_std": 0.03428634298668807,
+        "sahne_f1": {
+          "1": 0.9950329461778269,
+          "2": 0.9333150344605152,
+          "3": 0.9996933441864979
+        }
+      },
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.12,
+        "yontem": "OpenCV Canny",
+        "n": 12,
+        "kesinlik": 0.9975790183545747,
+        "duyarlilik": 0.9659871151930831,
+        "f1": 0.9803192801541306,
+        "kenar_orani": 0.014747902199074073,
+        "f1_std": 0.03717550910024741,
+        "sahne_f1": {
+          "1": 0.9988116156428081,
+          "2": 0.9422948573998452,
+          "3": 0.9998513674197385
+        }
+      },
+      {
+        "gurultu_tipi": "Bölgesel",
+        "gurultu_sigma": 0.12,
+        "yontem": "Canny",
+        "n": 12,
+        "kesinlik": 0.9839709991670236,
+        "duyarlilik": 0.967152044906642,
+        "f1": 0.974624661054193,
+        "kenar_orani": 0.014524860146604939,
+        "f1_std": 0.030475776025501614,
+        "sahne_f1": {
+          "1": 0.9867697284202455,
+          "2": 0.937182063643672,
+          "3": 0.9999221910986617
+        }
+      },
+      {
+        "gurultu_tipi": "Bölgesel",
+        "gurultu_sigma": 0.12,
+        "yontem": "OpenCV Canny",
+        "n": 12,
+        "kesinlik": 0.9785281882471427,
+        "duyarlilik": 0.9677382011895589,
+        "f1": 0.9723331437553488,
+        "kenar_orani": 0.015103563850308642,
+        "f1_std": 0.03138585842059315,
+        "sahne_f1": {
+          "1": 0.9857343368654391,
+          "2": 0.932971227580462,
+          "3": 0.9982938668201455
+        }
+      }
+    ],
+    "eslestirilmis_karsilastirma": [
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.0,
+        "yontem": "OpenCV Canny",
+        "referans": "Canny",
+        "n": 3,
+        "ortalama_fark": 0.0,
+        "fark_std": 0.0,
+        "daha_iyi": 0,
+        "daha_kotu": 0
+      },
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.04,
+        "yontem": "OpenCV Canny",
+        "referans": "Canny",
+        "n": 12,
+        "ortalama_fark": 0.004550870620472695,
+        "fark_std": 0.011647010739660275,
+        "daha_iyi": 2,
+        "daha_kotu": 0
+      },
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.08,
+        "yontem": "OpenCV Canny",
+        "referans": "Canny",
+        "n": 12,
+        "ortalama_fark": 0.0013213260983021464,
+        "fark_std": 0.004665728246492942,
+        "daha_iyi": 1,
+        "daha_kotu": 1
+      },
+      {
+        "gurultu_tipi": "Tekdüze",
+        "gurultu_sigma": 0.12,
+        "yontem": "OpenCV Canny",
+        "referans": "Canny",
+        "n": 12,
+        "ortalama_fark": 0.004305505212517259,
+        "fark_std": 0.021081581817553288,
+        "daha_iyi": 6,
+        "daha_kotu": 2
+      },
+      {
+        "gurultu_tipi": "Bölgesel",
+        "gurultu_sigma": 0.12,
+        "yontem": "OpenCV Canny",
+        "referans": "Canny",
+        "n": 12,
+        "ortalama_fark": -0.002291517298844137,
+        "fark_std": 0.003872032382177789,
+        "daha_iyi": 3,
+        "daha_kotu": 8
+      }
+    ],
+    "gorsel_ornek": {
+      "sahne": 2,
+      "tohum": 103,
+      "gurultu_tipi": "Tekdüze",
+      "gurultu_sigma": 0.12
+    }
+  },
   "ek_deney_tekduze_kalibrasyon": {
     "aciklama": "Eşikler yalnızca tekdüze gürültüyle seçildi, bölgesel testte ölçüldü.",
     "parametreler": {

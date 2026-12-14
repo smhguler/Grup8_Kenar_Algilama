@@ -1,17 +1,21 @@
-"""Klasik ve yerel eşikli kenar algılama yöntemleri."""
+"""Klasik, yerel eşikli ve OpenCV tabanlı kenar algılama yöntemleri."""
 
 import argparse
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 from scipy import ndimage as ndi
 
 LOCAL = "Yerel Scharr"
+OPENCV_CANNY = "OpenCV Canny"
 METHODS = ("Sobel", "Prewitt", "Canny", LOCAL)
+AVAILABLE_METHODS = (*METHODS, OPENCV_CANNY)
 THINNED_METHODS = ("Canny", LOCAL)
+DUAL_THRESHOLD_METHODS = (*THINNED_METHODS, OPENCV_CANNY)
 DERIVATIVE = (-1.0, 0.0, 1.0)
 SOBEL_SMOOTH = (0.25, 0.50, 0.25)
 PREWITT_SMOOTH = (1.0 / 3.0,) * 3
@@ -22,14 +26,16 @@ LOCAL_NOISE_GAIN = 4.5
 LOCAL_LOW_RATIO = 0.4
 NOISE_WINDOW = 11
 MAD_TO_SIGMA = 1.4826
+# OpenCV 8 bit girdi ve katsayıları dört kat büyük Sobel çekirdeği kullanır.
+OPENCV_THRESHOLD_SCALE = 255 * 4
 
 
 @dataclass(frozen=True)
 class EdgeResult:
     image: np.ndarray
     smoothed: np.ndarray
-    magnitude: np.ndarray
-    response: np.ndarray
+    magnitude: np.ndarray | None
+    response: np.ndarray | None
     edges: np.ndarray
     local_noise: np.ndarray | None
 
@@ -141,15 +147,27 @@ def threshold_edges(response, method, low, high, local_noise=None, gain=LOCAL_NO
     )
 
 
+def opencv_canny(smoothed, low, high):
+    """Ortak Gauss çıktısında ölçek eşleştirilmiş iki eşikle OpenCV'yi çalıştır."""
+    image = np.rint(np.clip(smoothed, 0, 1) * 255).astype(np.uint8)
+    return cv2.Canny(
+        image, low * OPENCV_THRESHOLD_SCALE, high * OPENCV_THRESHOLD_SCALE,
+        apertureSize=3, L2gradient=True,
+    ) != 0
+
+
 def detect(image, method="Canny", sigma=1.2, low=0.05, high=0.13, *,
            local=None, gain=LOCAL_NOISE_GAIN):
     """[0, 1] aralığındaki 2B diziyi süz ve ikili kenar haritası döndür.
 
     local=None ise yerel eşik yalnızca Yerel Scharr'da kullanılır. Ablasyon için
-    başka bir yöntemde de açılabilir.
+    OpenCV dışındaki yöntemlerde de açılabilir. OpenCV yalnızca Gauss çıktısını
+    ve kenar haritasını verir.
     """
-    if method not in METHODS:
-        raise ValueError("Yöntem Sobel, Prewitt, Canny veya Yerel Scharr olmalı.")
+    if method not in AVAILABLE_METHODS:
+        raise ValueError(f"Yöntem şunlardan biri olmalı: {', '.join(AVAILABLE_METHODS)}.")
+    if method == OPENCV_CANNY and local:
+        raise ValueError("OpenCV Canny yalnızca sabit eşiklerle çalışır.")
     if not np.isfinite(sigma) or not 0 <= sigma <= 20:
         raise ValueError("Gauss sigma değeri 0 ile 20 arasında olmalı.")
     if not 0 <= low <= high <= 1:
@@ -165,6 +183,9 @@ def detect(image, method="Canny", sigma=1.2, low=0.05, high=0.13, *,
         raise ValueError("Görüntü değerleri sonlu ve 0 ile 1 arasında olmalı.")
 
     smoothed = ndi.gaussian_filter(values, sigma, mode="reflect")
+    if method == OPENCV_CANNY:
+        return EdgeResult(values, smoothed, None, None, opencv_canny(smoothed, low, high), None)
+
     gx, gy = gradient(smoothed, method)
     magnitude = np.hypot(gx, gy)
     response = (
@@ -177,11 +198,11 @@ def detect(image, method="Canny", sigma=1.2, low=0.05, high=0.13, *,
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Sobel, Prewitt, Canny veya Yerel Scharr ile görüntüde kenar algıla."
+        description="Canny, OpenCV Canny, Sobel, Prewitt veya Yerel Scharr ile kenar algıla."
     )
     parser.add_argument("girdi", type=Path, help="Giriş görseli")
     parser.add_argument("cikti", type=Path, help="Çıktı dosyası, örneğin kenarlar.png")
-    parser.add_argument("--yontem", choices=METHODS, default="Canny")
+    parser.add_argument("--yontem", choices=AVAILABLE_METHODS, default="Canny")
     parser.add_argument("--sigma", type=float, default=1.2)
     parser.add_argument("--alt", type=float, default=0.05)
     parser.add_argument("--ust", type=float, default=0.13)

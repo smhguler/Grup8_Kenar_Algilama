@@ -11,8 +11,9 @@ from PIL import Image, ImageOps, ImageTk
 
 from deney import LOW_RATIO, PHOTO, REGIONAL_NOISE, ROOT, noisy, scene
 from edge_detection import (
-    LOCAL, LOCAL_NOISE_GAIN, METHODS, THINNED_METHODS, detect, gray_image, grayscale,
-    local_high_threshold, open_rgb, overlay_edges,
+    AVAILABLE_METHODS, DUAL_THRESHOLD_METHODS, LOCAL, LOCAL_NOISE_GAIN, METHODS,
+    OPENCV_CANNY, THINNED_METHODS, detect, gray_image, grayscale, local_high_threshold,
+    open_rgb, opencv_canny, overlay_edges,
 )
 
 BG = "#0d1726"
@@ -33,6 +34,7 @@ SMOOTHED = "Gauss çıktısı"
 TRUTH = "Referans sınır"
 LOCAL_THRESHOLD = "Yerel üst eşik"
 COMPARE = "Canny ile karşılaştır"
+OPENCV_COMPARE = "OpenCV ile karşılaştır"
 # Gradyan, inceltilmiş gradyan ve yerel eşik aynı parlaklık ölçeğinde gösterilir.
 GRADIENT_VIEW_SCALE = 3
 
@@ -48,6 +50,7 @@ def load_defaults():
         gain = float(summary["yerel_kazanc"])
     except (OSError, KeyError, TypeError, ValueError):
         pass
+    high[OPENCV_CANNY] = high["Canny"]
     return {m: f"{h:.2f}" for m, h in high.items()}, f"{gain:g}"
 
 
@@ -179,7 +182,7 @@ class EdgeDemo:
 
         controls = tk.Frame(self.root, bg=SURFACE, padx=12, pady=10)
         controls.pack(fill="x", padx=24)
-        method_box = self.combo(controls, 0, "Yöntem", self.method, METHODS, 13)
+        method_box = self.combo(controls, 0, "Yöntem", self.method, AVAILABLE_METHODS, 14)
         method_box.bind("<<ComboboxSelected>>", self.change_method)
         self.spin(controls, 1, "Gauss σ", self.sigma, 5.0, 0.1)
         self.low_input = self.spin(controls, 2, "Alt eşik", self.low, 1.0, 0.01)
@@ -232,7 +235,7 @@ class EdgeDemo:
     def set_default_thresholds(self, method):
         self.method.set(method)
         self.high.set(DEFAULT_HIGH[method])
-        if method in THINNED_METHODS:
+        if method in DUAL_THRESHOLD_METHODS:
             self.low.set(f"{LOW_RATIO * float(DEFAULT_HIGH[method]):.3f}")
         if method == LOCAL:
             self.gain.set(DEFAULT_GAIN)
@@ -289,19 +292,23 @@ class EdgeDemo:
         self.run()
 
     def configure_views(self):
-        views = [MASK, OVERLAY, MAGNITUDE, SMOOTHED]
         method = self.method.get()
-        double_threshold = method in THINNED_METHODS
-        if double_threshold:
-            views.insert(3, THINNED)
+        views = [MASK, OVERLAY]
+        if method != OPENCV_CANNY:
+            views.append(MAGNITUDE)
+        if method in THINNED_METHODS:
+            views.append(THINNED)
+        views.append(SMOOTHED)
         if method == LOCAL:
             views += [LOCAL_THRESHOLD, COMPARE]
+        elif method == "Canny":
+            views.append(OPENCV_COMPARE)
         if self.truth is not None:
             views.append(TRUTH)
         self.view_box.configure(values=views)
         if self.view.get() not in views:
             self.view.set(MASK)
-        self.low_input.configure(state="normal" if double_threshold else "disabled")
+        self.low_input.configure(state="normal" if method in DUAL_THRESHOLD_METHODS else "disabled")
         self.gain_input.configure(state="normal" if method == LOCAL else "disabled")
 
     def change_method(self, _event):
@@ -317,7 +324,7 @@ class EdgeDemo:
             sigma = number(self.sigma.get(), "Gauss σ")
             noise = number(self.noise.get(), "Gürültü σ")
             high = number(self.high.get(), "Üst eşik")
-            low = number(self.low.get(), "Alt eşik") if method in THINNED_METHODS else high
+            low = number(self.low.get(), "Alt eşik") if method in DUAL_THRESHOLD_METHODS else high
             gain = number(self.gain.get(), "Kazanç") if method == LOCAL else LOCAL_NOISE_GAIN
             if not 0 <= noise <= 0.30:
                 raise ValueError("Gürültü sigma değeri 0 ile 0,30 arasında olmalı.")
@@ -338,6 +345,7 @@ class EdgeDemo:
         self.result = result
         self.baseline = None
         self.last_sigma = sigma
+        self.last_low = low
         self.last_high = high
         self.last_gain = gain
         self.display_input = self.source if noise == 0 else gray_image(values).convert("RGB")
@@ -373,14 +381,20 @@ class EdgeDemo:
         if self.result is not None:
             method = self.method.get()
             view = self.view.get()
-            if view == COMPARE:
+            if view in (COMPARE, OPENCV_COMPARE):
+                is_opencv = view == OPENCV_COMPARE
                 if self.baseline is None:
-                    high = float(DEFAULT_HIGH["Canny"])
-                    self.baseline = detect(self.result.image, "Canny", self.last_sigma,
-                                           LOW_RATIO * high, high)
-                self.input_panel.title.set("Canny  /  Kenar haritası")
-                self.input_panel.show(gray_image(self.baseline.edges))
-                self.output_panel.title.set(f"{method}  /  Kenar haritası")
+                    if is_opencv:
+                        self.baseline = opencv_canny(self.result.smoothed, self.last_low, self.last_high)
+                    else:
+                        high = float(DEFAULT_HIGH["Canny"])
+                        self.baseline = detect(self.result.image, "Canny", self.last_sigma,
+                                               LOW_RATIO * high, high).edges
+                left = OPENCV_CANNY if is_opencv else "Canny (proje)"
+                right = "Canny (proje)" if is_opencv else method
+                self.input_panel.title.set(f"{left}  /  Kenar haritası")
+                self.input_panel.show(gray_image(self.baseline))
+                self.output_panel.title.set(f"{right}  /  Kenar haritası")
             else:
                 self.input_panel.title.set("Girdi")
                 self.input_panel.show(self.display_input)

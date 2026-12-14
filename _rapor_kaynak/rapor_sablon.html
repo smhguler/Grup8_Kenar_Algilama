@@ -43,6 +43,8 @@
   figcaption { font-size: 8.3pt; color: #5d6e82; margin-top: 1.2mm; }
   .refs p { font-size: 8.6pt; margin-bottom: 1.2mm; padding-left: 6mm; text-indent: -6mm; }
   .keep { break-inside: avoid; }
+  .appendix { break-before: page; }
+  table.data .method { text-align: center; }
 </style>
 </head>
 <body>
@@ -54,6 +56,7 @@
 
 <h2>1. Amaç</h2>
 <p>Canny tüm görüntüde aynı iki eşiği kullanır. Gürültü görüntünün her yerinde aynıysa bu sorun olmaz. Ama görüntünün bir yarısı daha gürültülüyse tek eşik ya temiz yarıda zayıf kenarları kaçıracak kadar yüksek ya da gürültülü yarıda sahte kenar bırakacak kadar düşük kalır. Bu projede şu soruyu sorduk: eşiği her bölgedeki gürültüye göre değiştirmek işe yarar mı? Bunun için Canny'yi, eşiği yerel gürültü tahminine göre yükselen bir yöntemle (yerel eşikli Scharr) karşılaştırdık. Sobel ve Prewitt'i de temel olarak ölçtük.</p>
+{{OPENCV_EK_BAGLANTISI}}
 
 <h2>2. Yöntemler</h2>
 <h3>2.1 Gradyan operatörleri</h3>
@@ -169,5 +172,6 @@
   <p>Eileen Collins fotoğrafı, NASA / scikit-image astronaut örneği, kamu malı.</p>
 </div>
 
+{{OPENCV_EK}}
 </body>
 </html>

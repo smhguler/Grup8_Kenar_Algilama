@@ -43,6 +43,8 @@
   figcaption { font-size: 8.3pt; color: #5d6e82; margin-top: 1.2mm; }
   .refs p { font-size: 8.6pt; margin-bottom: 1.2mm; padding-left: 6mm; text-indent: -6mm; }
   .keep { break-inside: avoid; }
+  .appendix { break-before: page; }
+  table.data .method { text-align: center; }
 </style>
 </head>
 <body>
@@ -54,6 +56,7 @@
 
 <h2>1. Amaç</h2>
 <p>Canny tüm görüntüde aynı iki eşiği kullanır. Gürültü görüntünün her yerinde aynıysa bu sorun olmaz. Ama görüntünün bir yarısı daha gürültülüyse tek eşik ya temiz yarıda zayıf kenarları kaçıracak kadar yüksek ya da gürültülü yarıda sahte kenar bırakacak kadar düşük kalır. Bu projede şu soruyu sorduk: eşiği her bölgedeki gürültüye göre değiştirmek işe yarar mı? Bunun için Canny'yi, eşiği yerel gürültü tahminine göre yükselen bir yöntemle (yerel eşikli Scharr) karşılaştırdık. Sobel ve Prewitt'i de temel olarak ölçtük.</p>
+<p><a href="#opencv">OpenCV Canny karşılaştırması Ek A’da yer alır.</a></p>
 
 <h2>2. Yöntemler</h2>
 <h3>2.1 Gradyan operatörleri</h3>
@@ -169,5 +172,30 @@
   <p>Eileen Collins fotoğrafı, NASA / scikit-image astronaut örneği, kamu malı.</p>
 </div>
 
+<section class="appendix" id="opencv">
+<h2>Ek A. OpenCV Canny karşılaştırması</h2>
+<p>Proje Canny’si ve OpenCV Canny aynı 51 test görüntüsünde ölçüldü.
+İki yöntemde de aynı referans sınır ve 1,5 piksel eşleşme toleransı kullanıldı.
+Tablodaki değerler görüntü başına hesaplanan ölçümlerin ortalamasıdır.</p>
+<p>İki uygulama ortak Gauss çıktısından (σ = 1,2 piksel) başlar. Proje Canny’si
+Sobel gradyanı, çift doğrusal enterpolasyonla inceltme ve histerezis adımlarını ayrı uygular. OpenCV
+4.14.0 için Gauss çıktısı 8 bite dönüştürülür ve <code>cv2.Canny</code>, 3 × 3 Sobel
+ve L2 gradyanla çalıştırılır [6]. Proje Canny’sinin alt ve üst eşikleri 0,072 ve
+0,180 değerindedir. 8 bit yoğunluk aralığı ve Sobel ölçeği için bu eşikler 255 × 4
+ile çarpıldığında OpenCV eşikleri 73,44 ve
+183,60 olur.</p>
+<p class="caption">Tablo A1. Gürültü koşuluna göre kesinlik, duyarlılık ve F1.</p>
+<table class="data compact"><thead><tr><th rowspan="2">Gürültü σ</th><th rowspan="2">n</th><th class="method" colspan="3">Canny (proje)</th><th class="method" colspan="3">OpenCV Canny</th></tr><tr><th>Kesinlik</th><th>Duyarlılık</th><th>F1</th><th>Kesinlik</th><th>Duyarlılık</th><th>F1</th></tr></thead><tbody><tr><td>0,00</td><td>3</td><td>1,000</td><td>0,941</td><td>0,968</td><td>1,000</td><td>0,941</td><td>0,968</td></tr><tr><td>0,04</td><td>12</td><td>1,000</td><td>0,932</td><td>0,963</td><td>1,000</td><td>0,941</td><td>0,968</td></tr><tr><td>0,08</td><td>12</td><td>1,000</td><td>0,938</td><td>0,966</td><td>1,000</td><td>0,941</td><td>0,968</td></tr><tr><td>0,12</td><td>12</td><td>0,998</td><td>0,957</td><td>0,976</td><td>0,998</td><td>0,966</td><td>0,980</td></tr><tr><td>0,03 / 0,18 (bölgesel)</td><td>12</td><td>0,984</td><td>0,967</td><td>0,975</td><td>0,979</td><td>0,968</td><td>0,972</td></tr><tr class="hl"><td>Tüm görüntüler</td><td>51</td><td>0,996</td><td>0,948</td><td>0,970</td><td>0,994</td><td>0,953</td><td>0,972</td></tr></tbody></table>
+<figure>
+  <img src="../260201174_Edge_Detection/sonuclar/canny_karsilastirma.png" alt="Gürültülü girdi ve iki Canny kenar haritası">
+  <figcaption>Şekil A1. Sahne 2, tohum 103, tekdüze σ = 0,12.
+  Farkı göstermek için seçilen bu örnekte F1, proje Canny’sinde 0,933, OpenCV’de
+  0,996.</figcaption>
+</figure>
+<p>Genel ortalamada OpenCV ile proje Canny’sinin F1 farkı 0,0019. Bölgesel gürültüde
+proje Canny’si 0,975 ve OpenCV 0,972 F1 verdi. 8 bit dönüşüm ve farklı inceltme
+kuralları piksel farklarına katkıda bulunabilir. Ölçümler üç sentetik sahne ve ortak eşik çifti için geçerlidir.</p>
+<p class="caption">[6] OpenCV, <a href="https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html">Canny Edge Detection</a>.</p>
+</section>
 </body>
 </html>

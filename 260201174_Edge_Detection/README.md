@@ -3,7 +3,7 @@
 **Bilgisayarlı Görmenin Temelleri · Gündüz, Grup 8**  
 Semih Güler · Mehmet Eren Kışı · Samed Emre Karaoğlan
 
-Görüntünün bir yarısı daha gürültülüyse kenarları bulurken eşiği değiştirmek işe yarar mı? Bu soruyu Canny ve yerel eşikli Scharr ile denedik. Sobel ve Prewitt sonuçları da uygulamada görülebiliyor.
+Projedeki Canny uygulaması ile OpenCV Canny aynı 51 sentetik test görüntüsünde karşılaştırıldı. Ayrı bir deneyde, görüntünün bir yarısı daha gürültülüyken yerel eşikli Scharr'ın sonuçları incelendi. Sobel ve Prewitt çıktıları da demoda görülebilir.
 
 ## Demoyu başlatma
 
@@ -14,11 +14,11 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Paketler kurulduktan sonra demo çevrimdışı açılır. Varsayılan eşikleri ve kazancı `sonuclar/ozet.json` dosyasından okur. **PNG kaydet** sağdaki görüntüyü kaydeder. Demo, uzun kenarı 1.600 pikseli aşan görselleri küçültür. Komut satırı özgün boyutta çalışır.
+Paketler kurulduktan sonra demo çevrimdışı açılır. Varsayılan eşikleri ve kazancı `sonuclar/ozet.json` dosyasından okur. **PNG kaydet** sağdaki görüntüyü kaydeder. Demo, uzun kenarı 1.600 pikseli aşan görselleri küçültür. Komut satırı özgün boyutta çalışır. Projeyi başka bilgisayara taşırken `.venv` klasörünü ZIP'e ekleme. Hedef bilgisayarda bağımlılıkları `requirements.txt` dosyasından kur.
 
 ## Sınıfta demo akışı
 
-1. **Sentetik örnek** seç. Canny açılır. Gradyan, inceltme ve kenar haritası görünümlerinde çizginin nasıl değiştiğini göster.
+1. **Sentetik örnek** seç. **Canny** yönteminde **OpenCV ile karşılaştır** görünümünü aç. Solda OpenCV, sağda proje Canny'si gösterilir. İki çıktı, aynı görüntü ve aynı ölçeğe getirilmiş eşiklerle hesaplanır. Tek bir OpenCV çıktısı için **OpenCV Canny** yöntemini seç.
 2. **Bölgesel örnek** seç. Solda Canny, sağda Yerel Scharr açılır. Sağ üstteki daireye bak. Canny sağ yarıdaki gürültüyü bastırmak için tüm görüntüde 0,18 eşiğini kullanır ve dairenin çoğunu kaçırır. Yerel Scharr solda 0,14, sağda yaklaşık 0,18 eşik kullanır ve dairenin bir kısmını bulur.
 3. **Yerel üst eşik** görünümünde sağ yarının neden daha açık olduğunu göster. Açık ton daha yüksek eşik demek. Bu görünüm gradyan görünümleriyle aynı parlaklık ölçeğindedir.
 4. **Kazanç** değerini 10 yapıp **Uygula**'ya bas. Projenin ilk sürümündeki ayar buna denk gelir. Sağ yarıdaki eşik iki katından fazla yükselir (yaklaşık 0,40) ve daire tamamen kaybolur.
@@ -39,6 +39,7 @@ Paketler kurulduktan sonra demo çevrimdışı açılır. Varsayılan eşikleri 
 ```powershell
 python deney.py
 python edge_detection.py assets/astronaut.png canny.png --yontem Canny --sigma 1.2 --alt 0.072 --ust 0.18
+python edge_detection.py assets/astronaut.png opencv_canny.png --yontem "OpenCV Canny" --sigma 1.2 --alt 0.072 --ust 0.18
 python edge_detection.py assets/astronaut.png yerel_scharr.png --yontem "Yerel Scharr" --sigma 1.2 --alt 0.056 --ust 0.14 --kazanc 4.5
 ```
 
@@ -48,11 +49,23 @@ python edge_detection.py assets/astronaut.png yerel_scharr.png --yontem "Yerel S
 
 - `olcumler.csv`: her görüntü ve yöntem için kesinlik, duyarlılık, F1
 - `ozet.json`: seçilen parametreler, kalibrasyon F1'i, kazanç eğrisi, koşul başına ortalama ± standart sapma, sahne başına F1, Canny ile eşleştirilmiş karşılaştırma ve ek deney
-- üç karşılaştırma görseli
+- `canny_karsilastirma.csv`: proje Canny'si ve OpenCV Canny için aynı 51 görüntüden 102 ölçüm. Koşul ortalamaları, eşleşmiş F1 farkları ve OpenCV sürümü `ozet.json` içindeki `opencv_karsilastirma` alanında yer alır.
+- `canny_karsilastirma.png`: gürültülü girdi ve iki Canny çıktısı. Diğer üç görsel klasik ve yerel eşikli yöntemleri gösterir.
 
 **Canny + yerel eşik** bir ablasyondur. Sobel gradyanlı Canny'ye yalnızca yerel eşik eklenir. Sonuçları Yerel Scharr ile neredeyse aynıdır, yani fark Scharr çekirdeğinden değil yerel eşikten gelir.
 
-## Sonuçlar
+## OpenCV Canny karşılaştırması
+
+İki sürüm aynı Gauss çıktısından başlar (σ = 1,2 piksel). OpenCV için bu çıktı 8 bite çevrilir. `cv2.Canny` 3 × 3 Sobel ve `L2gradient=True` ile çalışır. Proje çekirdeğindeki Sobel ağırlıkları 1/4 ile normalize edildiğinden eşikler `255 × 4` ile çarpılır. Alt ve üst eşikler proje için 0,072 ve 0,180, OpenCV için 73,44 ve 183,60 olur. İki uygulamada da proje Canny'sinin kalibrasyon sahnesinde seçilen eşik çifti kullanılır.
+
+| Yöntem | Kesinlik | Duyarlılık | F1 |
+|---|---:|---:|---:|
+| Canny (proje) | 0,996 | 0,948 | 0,970 |
+| OpenCV Canny | 0,994 | 0,953 | 0,972 |
+
+Değerler 51 görüntünün ortalamasıdır. OpenCV, üç tekdüze gürültü koşulunda daha yüksek ortalama F1 verdi. Bölgesel gürültüde proje Canny'si 0,975, OpenCV 0,972 F1 elde etti. Ölçümlerde aynı 1,5 piksel tolerans kullanıldı. Proje Canny'si inceltmede çift doğrusal enterpolasyon kullanır. OpenCV'nin 8 bit girdisi ve yönleri ayrık ele alan inceltmesi, kenar haritalarındaki piksel farklarına katkıda bulunabilir. [OpenCV Canny kılavuzu](https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html)
+
+## Yerel eşik deneyinin sonuçları
 
 Seçilen değerler: Sobel ve Prewitt 0,12; Canny 0,18; Yerel Scharr H = 0,14 ve c = 4,5.
 
@@ -65,7 +78,7 @@ Seçilen değerler: Sobel ve Prewitt 0,12; Canny 0,18; Yerel Scharr H = 0,14 ve 
 | 0,03 / 0,18 (bölgesel) | 12 | 0,975 ± 0,030 | 0,971 ± 0,025 | 0,974 ± 0,023 |
 
 - Tekdüze 0,08 ve 0,12 gürültüde yerel eşik daha iyi ve daha kararlı.
-- Eşikler bölgesel gürültü de görülerek seçildiğinde, bölgesel testte iki yöntem arasında anlamlı fark yok. Canny tek ve yüksek bir eşikle (0,18) gürültüyü bastırır ama düşük kontrastlı daireyi kaçırır. Yerel Scharr daireyi daha çok bulur ama gürültülü yarıda biraz daha fazla yanlış piksel bırakır.
+- Eşikler bölgesel gürültü de görülerek seçildiğinde, bölgesel testte ortalama F1 farkı 0,004'ün altında kaldı. Canny tek ve yüksek bir eşikle (0,18) gürültüyü bastırır ama düşük kontrastlı daireyi kaçırır. Yerel Scharr daireyi daha çok bulur ama gürültülü yarıda biraz daha fazla yanlış piksel bırakır.
 - **Ek deney:** Eşikler yalnızca tekdüze gürültüyle seçilirse Canny 0,14 eşiğinde kalır ve bölgesel testte F1 0,884'e düşer. Yerel Scharr ise kendini ayarlar ve 0,953'te kalır. Yerel eşiğin asıl yararı, ayar sırasında görülmemiş gürültü düzeylerine dayanıklılıktır. Bu ek deneyde Yerel Scharr'ın tabanı aday aralığının alt ucunda (0,02) çıkar ve `deney.py` bunu uyarı olarak yazar.
 - Kontrastı 0,185 olan daire, temiz görüntüde iki yöntemin de eşiğinin altında kalır. Canny'nin F1'inin gürültüyle hafifçe artmasının nedeni budur: gürültü dairenin bazı piksellerini eşiğin üstüne iter, histerezis de çemberin bir kısmını geri kazanır.
 

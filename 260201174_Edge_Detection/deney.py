@@ -7,13 +7,15 @@ import os
 from pathlib import Path
 from statistics import mean, stdev
 
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from scipy import ndimage as ndi
 
 from edge_detection import (
-    LOCAL, LOCAL_NOISE_GAIN, METHODS, THINNED_METHODS, detect, gray_image, grayscale,
-    open_rgb, overlay_edges, threshold_edges,
+    DUAL_THRESHOLD_METHODS, LOCAL, LOCAL_NOISE_GAIN, METHODS, OPENCV_CANNY,
+    OPENCV_THRESHOLD_SCALE, detect, gray_image, grayscale, open_rgb, overlay_edges,
+    threshold_edges,
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -39,6 +41,7 @@ LOW_RATIO = 0.4
 ABLATION = "Canny + yerel eşik"
 VARIANTS = {method: (method, method == LOCAL) for method in METHODS}
 VARIANTS[ABLATION] = ("Canny", True)
+VARIANTS[OPENCV_CANNY] = (OPENCV_CANNY, False)
 
 # (çizim türü, koordinatlar, gri seviye)
 LAYOUTS = (
@@ -128,7 +131,7 @@ def tuning_cases(regional=True):
         yield from cases((TUNING_SCENE,), (REGIONAL_NOISE,), TUNING_SEEDS, regional=True)
 
 
-def calibrate(regional=True, names=tuple(VARIANTS)):
+def calibrate(regional=True, names=(*METHODS, ABLATION)):
     """Yalnızca ayrılmış sahnede üst eşiği, yerel eşikli yöntemlerde kazancı da seç.
 
     regional=False ise kalibrasyon yalnızca tekdüze gürültüyü görür. Bu ek deney,
@@ -184,7 +187,7 @@ def evaluate(params, conditions=(("Tekdüze", TEST_NOISE), ("Bölgesel", (REGION
                 rows.append(dict(
                     sahne=index, gurultu_tipi=kind, gurultu_sigma=level, tohum=seed,
                     yontem=name, gauss_sigma=SIGMA, ust_esik=high,
-                    alt_esik=high * LOW_RATIO if method in THINNED_METHODS else "",
+                    alt_esik=high * LOW_RATIO if method in DUAL_THRESHOLD_METHODS else "",
                     kazanc=gain or "",
                     **edge_metrics(result.edges, truth, distance),
                 ))
@@ -287,6 +290,48 @@ def save_figures(output, params):
     comparison_figure(regional_views, output / "bolgesel_karsilastirma.png")
 
 
+def write_measurements(path, rows):
+    with path.open("w", newline="", encoding="utf-8-sig") as stream:
+        writer = csv.DictWriter(stream, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def compare_canny(output, rows, params):
+    """Aynı sahneler ve eşiklerle çalışan iki Canny uygulamasının sonuçlarını kaydet."""
+    methods = ("Canny", OPENCV_CANNY)
+    comparison = [row for row in rows if row["yontem"] in methods]
+    write_measurements(output / "canny_karsilastirma.csv", comparison)
+
+    # İki kenar haritası arasındaki farkın görünür olduğu bir test örneği.
+    sample_scene, sample_seed, sample_sigma = 2, 103, 0.12
+    clean, _ = scene(sample_scene)
+    sample = noisy(clean, sample_sigma, sample_seed)
+    views = [("Gürültülü girdi", gray_image(sample))]
+    for method, label in zip(methods, ("Canny (proje)", OPENCV_CANNY)):
+        views.append((label, gray_image(run(sample, method, params).edges)))
+    comparison_figure(views, output / "canny_karsilastirma.png")
+
+    overall = {}
+    for name in methods:
+        group = [row for row in comparison if row["yontem"] == name]
+        overall[name] = {metric: mean(row[metric] for row in group)
+                         for metric in ("kesinlik", "duyarlilik", "f1")}
+    difference = paired(comparison, OPENCV_CANNY)
+    high = params["Canny"]["ust_esik"]
+    low = high * LOW_RATIO
+    return dict(
+        opencv_surumu=cv2.__version__, test_ornek_sayisi=len(comparison) // len(methods),
+        alt_esik=low, ust_esik=high,
+        opencv_alt_esik=low * OPENCV_THRESHOLD_SCALE,
+        opencv_ust_esik=high * OPENCV_THRESHOLD_SCALE,
+        tum_goruntuler=overall, sonuclar=aggregate(comparison),
+        eslestirilmis_karsilastirma=difference,
+        gorsel_ornek=dict(sahne=sample_scene, tohum=sample_seed, gurultu_tipi="Tekdüze",
+                        gurultu_sigma=sample_sigma),
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cikti", type=Path, default=ROOT / "sonuclar")
@@ -294,16 +339,17 @@ def main():
     args.cikti.mkdir(parents=True, exist_ok=True)
 
     params, curves = calibrate()
-    rows = evaluate(params)
+    # Eşikler yalnızca proje Canny'sinin kalibrasyonundan gelir ve iki sürümde aynıdır.
+    matched_params = {**params, OPENCV_CANNY: params["Canny"]}
+    all_rows = evaluate(matched_params)
+    rows = [row for row in all_rows if row["yontem"] != OPENCV_CANNY]
+    opencv_comparison = compare_canny(args.cikti, all_rows, matched_params)
     summary = aggregate(rows)
     comparisons = paired(rows, LOCAL) + paired(rows, ABLATION)
     # Ek deney: eşikler bölgesel gürültüyü hiç görmeden seçilirse ne olur?
     uniform_params, _ = calibrate(regional=False, names=("Canny", LOCAL))
     uniform_summary = aggregate(evaluate(uniform_params, (("Bölgesel", (REGIONAL_NOISE,)),)))
-    with (args.cikti / "olcumler.csv").open("w", newline="", encoding="utf-8-sig") as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0].keys())
-        writer.writeheader()
-        writer.writerows(rows)
+    write_measurements(args.cikti / "olcumler.csv", rows)
     with (args.cikti / "ozet.json").open("w", encoding="utf-8") as stream:
         json.dump(dict(
             gauss_sigma=SIGMA, tolerans_px=RADIUS, dusuk_esik_orani=LOW_RATIO,
@@ -311,9 +357,10 @@ def main():
             yerel_kazanc=params[LOCAL]["kazanc"],
             parametreler=params,
             kalibrasyon_kazanc_egrisi=curves,
-            test_ornek_sayisi=len(rows) // len(VARIANTS),
+            test_ornek_sayisi=len(rows) // len(params),
             sonuclar=summary,
             eslestirilmis_karsilastirma=comparisons,
+            opencv_karsilastirma=opencv_comparison,
             ek_deney_tekduze_kalibrasyon=dict(
                 aciklama="Eşikler yalnızca tekdüze gürültüyle seçildi, bölgesel testte ölçüldü.",
                 parametreler=uniform_params, sonuclar=uniform_summary,
@@ -321,7 +368,7 @@ def main():
         ), stream, ensure_ascii=False, indent=2)
     save_figures(args.cikti, params)
 
-    print(f"{len(rows) // len(VARIANTS)} test görüntüsü, {len(rows)} ölçüm")
+    print(f"{len(rows) // len(params)} test görüntüsü, {len(rows)} ölçüm")
     for name, p in params.items():
         gain = f", kazanç {p['kazanc']}" if p["kazanc"] else ""
         print(f"Kalibrasyon  {name:18} üst eşik {p['ust_esik']}{gain}  "
@@ -340,6 +387,11 @@ def main():
         p = uniform_params[group["yontem"]]
         print(f"  {group['yontem']:12} üst eşik {p['ust_esik']}  kazanç {p['kazanc'] or '-'}  "
               f"bölgesel F1={group['f1']:.3f} ± {group['f1_std']:.3f}")
+    print(f"OpenCV {opencv_comparison['opencv_surumu']} ile Canny karşılaştırması "
+          f"({opencv_comparison['test_ornek_sayisi']} görüntü, eşlenmiş eşikler):")
+    for name, metrics in opencv_comparison["tum_goruntuler"].items():
+        print(f"  {name:12} kesinlik={metrics['kesinlik']:.3f}  "
+              f"duyarlılık={metrics['duyarlilik']:.3f}  F1={metrics['f1']:.3f}")
     print(f"Çıktılar: {args.cikti}")
 
 
